@@ -38,6 +38,13 @@ if (!processName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) processNa
 var root = FindRepositoryRoot();
 outDir = Path.GetFullPath(outDir
     ?? Path.Combine(root, "artifacts", $"load-{Path.GetFileNameWithoutExtension(processName)}-{DateTime.Now:yyyyMMdd-HHmmss}"));
+var presentMonPath = Path.Combine(root, "tools", "PresentMon.exe");
+// Checked before waiting: failing only once the game is up would lose the session.
+if (!File.Exists(presentMonPath))
+{
+    Console.Error.WriteLine($"Erro: PresentMon não encontrado em {presentMonPath}. Rode scripts/get-presentmon.ps1.");
+    return 1;
+}
 var framesPath = Path.Combine(outDir, "frames.csv");
 var consumptionPath = Path.Combine(outDir, "consumption.csv");
 
@@ -55,7 +62,7 @@ if (Native.FindProcess(processName) is null)
 }
 
 Directory.CreateDirectory(outDir);
-using var capture = new PresentMonCapture(Path.Combine(root, "tools", "PresentMon.exe"), processName, framesPath);
+using var capture = new PresentMonCapture(presentMonPath, processName, framesPath);
 string stopReason;
 try
 {
