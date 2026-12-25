@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+*.user
+# Binários baixados por script (PresentMon etc.)
+tools/
+# Saída das medições
+artifacts/
+.claude/worktrees/
+.claude/settings.local.json

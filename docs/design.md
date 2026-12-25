@@ -1,0 +1,146 @@
+# Kiwi: design e plano de implementação
+
+Monitor leve que roda em segundo plano durante o jogo, coleta métricas e gera um relatório da sessão com sugestões de melhoria.
+
+Status: design aprovado em 25/12/2026. Nenhum código escrito ainda.
+
+## 1. Decisões
+
+### Escopo
+- **Objetivo:** uso próprio e portfólio.
+- **Diferencial:** automático, e entrega diagnóstico em vez de só números.
+- **Hardware da v1:** Windows 11, Ryzen 7 5700X, Radeon RX 9060 XT. Os sensores ficam atrás de uma interface, para acrescentar NVIDIA/Intel depois.
+- **Reutilizar o máximo possível:** o código próprio cobre detecção, coleta, armazenamento, análise e relatório.
+
+### Tecnologia
+- **Linguagem:** C# / .NET 10, sem framework de interface pesado.
+- **FPS:** PresentMon, que usa eventos do Windows (ETW) e não injeta nada no jogo.
+- **Sensores:** LibreHardwareMonitor.
+- **Temperatura da CPU:** exige o driver PawnIO, opcional. Sem ele, tudo funciona e o relatório omite esse dado.
+- **Armazenamento:** SQLite.
+
+### Limites de consumo
+- Até 50 MB de RAM, somando todos os processos (inclusive o PresentMon).
+- Menos de 1% de CPU durante o jogo.
+- Nenhuma janela aberta, só o ícone na bandeja.
+
+### Execução
+- Programa normal: o usuário abre, confirma a permissão de administrador e ele fica na bandeja até ser fechado.
+- Se o jogo já estiver aberto, a medição começa a partir daquele momento.
+
+### Detecção do jogo (nesta ordem)
+1. Lista manual de incluir/ignorar, que sempre vence.
+2. Lista de jogos do Windows: `HKCU\System\GameConfigStore\Children`, valor `MatchedExeFullPath`. Tem falsos positivos (ex.: DS4Windows).
+3. Pastas da Steam e de outras lojas.
+4. Se nada bater: item "monitorar o app atual" na bandeja, que memoriza a escolha.
+
+### Coleta e sessão
+- Tempo de todos os quadros gravado, em disco aos poucos.
+- Sensores a cada 2 segundos: uso, temperatura e clock de CPU e GPU.
+- A sessão dura enquanto o processo do jogo existir.
+- Separa tempo total e tempo ativo (jogo em primeiro plano). As estatísticas usam só o ativo.
+- Sessões com menos de 5 minutos são descartadas.
+- Sessão interrompida (queda do PC ou do Kiwi) é recuperada na próxima abertura.
+
+### Relatório
+- Um arquivo HTML local e offline, gerado pelo C# a partir de um modelo fixo, só depois que o jogo fecha.
+- Gráficos desenhados pelo navegador com uma biblioteca JavaScript pequena embutida (candidata: uPlot).
+- Dados reduzidos a cerca de 2 mil pontos por gráfico, preservando os picos.
+- Conteúdo: resumo, gráficos, comparação com a sessão anterior do mesmo jogo e sugestões.
+- Uma notificação avisa que está pronto; clicar abre o arquivo.
+
+### Sugestões
+- Regras fixas, sempre citando o dado que as motivou.
+- Meta padrão de 60 FPS, ajustável por jogo. O relatório mostra a porcentagem do tempo abaixo dela.
+
+### Histórico
+- Quadros brutos apagados após 30 dias; resumos mantidos.
+
+### Jogos online
+- Desligados até o usuário ativar cada um.
+- Modo seguro: só FPS e GPU, sem consultar o driver da CPU. Reduz o risco com anti-cheat, mas não garante risco zero.
+
+### Fora da v1
+Overlay, IA, NVIDIA/Intel, painel de histórico, início automático com o Windows.
+
+## 2. Estrutura proposta
+
+| Projeto | Responsabilidade |
+|---|---|
+| `Kiwi.Core` | Modelos, interfaces, cálculos e regras. Sem dependência do Windows. |
+| `Kiwi.Capture` | Executa o PresentMon e lê os quadros. |
+| `Kiwi.Sensors` | Lê CPU e GPU. |
+| `Kiwi.Detection` | Descobre qual jogo abriu e fechou. |
+| `Kiwi.Storage` | SQLite, retenção e recuperação. |
+| `Kiwi.Report` | Gera o HTML. |
+| `Kiwi.App` | Bandeja, notificação, configuração e ciclo da sessão. |
+
+Cada projeto depende só do `Kiwi.Core`; apenas o `Kiwi.App` conhece todos. É isso que permite o trabalho em paralelo.
+
+## 3. Etapas
+
+```
+0A FPS ------+
+             +--> 0C consumo --> 1 contratos --> 2A..2F em paralelo --> 3 integração --> 4 validação
+0B sensores -+
+```
+
+### Etapa 0: protótipo descartável
+0A e 0B em paralelo; 0C depois das duas.
+
+- [ ] **0A, FPS:** capturar os quadros do RDR2 com o PresentMon. Confirmar também a licença e a permissão exigida.
+  - Pronto quando: o FPS medido bate com o de outro medidor.
+- [ ] **0B, sensores:** ler uso, temperatura e clock do 5700X e da 9060 XT, com e sem PawnIO.
+  - Pronto quando: os valores são coerentes com os do AMD Adrenalin.
+- [ ] **0C, consumo:** rodar 0A e 0B juntos com o RDR2 aberto por pelo menos 10 minutos.
+  - Pronto quando: fica dentro dos limites de RAM e CPU, sem crescimento contínuo de memória.
+
+**Ponto de decisão:** se algo falhar, rever o design antes de seguir. Alternativas: ADLX para a GPU; Native AOT ou outra linguagem para a memória.
+
+### Etapa 1: contratos (sequencial e curta)
+- [ ] Criar a solução, os projetos e os projetos de teste.
+- [ ] Definir no `Kiwi.Core` os modelos (quadro, amostra de sensor, sessão, resumo, sugestão) e as interfaces de captura, sensores, detecção, armazenamento e relatório.
+- [ ] Salvar uma sessão real da etapa 0 como dado de teste, mais uma sintética com travadinhas.
+
+Pronto quando: tudo compila e as interfaces estão congeladas. Mudá-las depois afeta todas as trilhas.
+
+### Etapa 2: trilhas paralelas
+Nenhuma depende da outra; todas usam os contratos e os dados de teste da etapa 1.
+
+- [ ] **2A, captura (`Kiwi.Capture`):** iniciar e encerrar o PresentMon, ler quadros em fluxo, tratar queda do processo.
+- [ ] **2B, sensores (`Kiwi.Sensors`):** leitura a cada 2 s, funcionamento sem PawnIO, modo seguro.
+- [ ] **2C, detecção (`Kiwi.Detection`):** as quatro camadas, abertura e fechamento do jogo, primeiro plano. Testes com listas simuladas, incluindo o falso positivo do DS4Windows.
+- [ ] **2D, armazenamento (`Kiwi.Storage`):** gravação em lotes, histórico, retenção de 30 dias, recuperação de sessão interrompida.
+- [ ] **2E, análise (`Kiwi.Core`):** FPS médio, 1% low, travadinhas, tempo abaixo da meta, comparação e regras. Testes com valores calculados à mão.
+- [ ] **2F, relatório (`Kiwi.Report`):** modelo HTML, redução de pontos, gráficos. Usa um resumo de exemplo, sem esperar a 2E.
+
+### Etapa 3: integração (sequencial)
+- [ ] Ciclo completo no `Kiwi.App`: detectar, coletar, encerrar, analisar, gerar e notificar.
+- [ ] Bandeja: estado atual, monitorar o app atual, ignorar jogo, abrir último relatório, sair.
+- [ ] Configuração por jogo: meta de FPS e ativação de jogos online.
+
+### Etapa 4: validação
+Podem ser feitas em qualquer ordem, mas uma de cada vez, porque compartilham o mesmo PC e afetariam as medições.
+
+- [ ] Sessão real de RDR2 com pelo menos 1 hora, dentro dos limites de consumo.
+- [ ] Alt-tab, jogo minimizado, sessão curta e encerramento forçado do Kiwi.
+- [ ] Execução sem PawnIO.
+- [ ] README com instalação, uso e capturas do relatório.
+
+## 4. Regras iniciais de diagnóstico
+Limiares são ponto de partida, a calibrar com sessões reais.
+
+| Situação | Sinal | Sugestão |
+|---|---|---|
+| Limite na GPU | GPU acima de 95% e FPS abaixo da meta | Reduzir sombras ou resolução, usar FSR |
+| Possível limite na CPU | GPU abaixo de 80% e FPS abaixo da meta, sem limitador de FPS | Reduzir densidade de NPCs, distância de visão |
+| Aquecimento | Clock cai enquanto a temperatura sobe | Verificar ventilação e limpeza |
+| Travadinhas | 1% low muito abaixo da média | Limitar o FPS, fechar programas em segundo plano |
+| Folga | FPS bem acima da meta e GPU com sobra | Aumentar a qualidade gráfica |
+
+O uso total da CPU engana: um jogo pode estar limitado por um único núcleo com a CPU em 30%. Por isso a regra olha para a GPU.
+
+## 5. Riscos em aberto
+- Consumo de 50 MB ainda não medido.
+- Leitura da 9060 XT pelo LibreHardwareMonitor ainda não testada.
+- Não encontramos posição oficial da Blizzard sobre ferramentas assim no Overwatch. Há relato de que o FACEIT bloqueia o PawnIO.
