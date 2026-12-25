@@ -69,7 +69,7 @@ Conta como crescimento uma inclinação acima de 5 MB/h que some mais de 1 MB na
 - `ConcurrentGarbageCollection=false` e `TieredPGO=false` no `LoadTest.csproj`.
 - `System.GC.Gen0MaxBudget = 1048576` em `runtimeconfig.template.json`.
 
-O host aloca pouco (cerca de 70 KB/s a 144 FPS, quase tudo uma string por quadro). No padrão, o coletor demora minutos para rodar e a memória sobe nesse intervalo. Com o orçamento de 1 MB, ele roda a cada poucos segundos sobre um heap de menos de 2 MB.
+O host aloca pouco (cerca de 70 KB/s a 144 FPS, quase tudo uma string por quadro). No padrão, o coletor demora minutos para rodar e a memória sobe nesse intervalo. Com o orçamento de 1 MB, ele roda a cada 12 a 15 segundos (a 144 FPS), sobre um heap de menos de 2 MB.
 
 `System.GC.Gen0Size` é ignorado no runtimeconfig; só a variável `DOTNET_GCgen0size` funciona com esse nome. `Gen0MaxBudget` funciona, mas não é documentado: depois de atualizar o .NET, confira a coluna `gc_count`.
 
