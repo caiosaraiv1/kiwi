@@ -3,6 +3,12 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Chosen by measurement to keep memory low and flat (docs/etapa-0.md). The host allocates
+         little and steadily, so frequent small collections cost almost nothing. The gen0 budget
+         has no MSBuild property: it is in runtimeconfig.template.json. That knob is not documented
+         (System.GC.Gen0Size is ignored there), so check gc_count after upgrading .NET. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <ItemGroup>
