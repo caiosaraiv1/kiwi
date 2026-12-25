@@ -22,8 +22,8 @@ public sealed class SensorReader : IDisposable
 
     public SensorSample Read()
     {
-        _cpu?.Update();
-        _gpu?.Update();
+        Update(_cpu);
+        Update(_gpu);
 
         return new SensorSample(
             DateTimeOffset.Now,
@@ -46,7 +46,7 @@ public sealed class SensorReader : IDisposable
     {
         foreach (var hardware in _computer.Hardware)
         {
-            hardware.Update();
+            Update(hardware);
             yield return $"{hardware.HardwareType} | {hardware.Name} | {hardware.Identifier}" +
                 (hardware == _cpu || hardware == _gpu ? " [usado]" : "");
 
@@ -58,6 +58,16 @@ public sealed class SensorReader : IDisposable
     }
 
     public void Dispose() => _computer.Close();
+
+    private static void Update(IHardware? hardware)
+    {
+        if (hardware is null) return;
+        hardware.Update();
+
+        // The library keeps a day of history per sensor by default, which only costs memory
+        // here. Done after every update because sensors can appear late.
+        foreach (var sensor in hardware.Sensors) sensor.ValuesTimeWindow = TimeSpan.Zero;
+    }
 
     private static float? Value(IHardware? hardware, SensorType type, string name) =>
         hardware?.Sensors.FirstOrDefault(s => s.SensorType == type && s.Name == name)?.Value;
@@ -72,7 +82,7 @@ public sealed class SensorReader : IDisposable
 
     private static float DedicatedMemory(IHardware hardware)
     {
-        hardware.Update();
+        Update(hardware);
         return Value(hardware, SensorType.SmallData, "GPU Memory Total")
             ?? Value(hardware, SensorType.SmallData, "D3D Dedicated Memory Total")
             ?? 0;
