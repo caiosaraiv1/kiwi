@@ -39,6 +39,19 @@ public class SuggestionTests
         Assert.Equal(fires ? [SuggestionKind.GpuLimit] : [], kinds);
     }
 
+    // 5 minutes in 53: under a tenth of the session, but it is what the report opens with.
+    [Theory]
+    [InlineData(99, SuggestionKind.GpuLimit)]
+    [InlineData(50, SuggestionKind.PossibleCpuLimit)]
+    public void The_cause_of_the_worst_stretch_always_gets_its_advice(float load, SuggestionKind cause)
+    {
+        var recording = new Recording().Play(1440, 70, Middle).Play(300, 43, new(GpuLoad: load)).Play(1440, 70, Middle);
+        var analysis = new SessionAnalyzer().Analyze(recording.Build(), previous: null);
+
+        Assert.Equal(cause, analysis.Worst!.Cause);
+        Assert.Equal(cause, Assert.Single(analysis.Suggestions).Kind);
+    }
+
     // The average load is far below 95%, and the average FPS above the target.
     [Fact]
     public void A_mix_is_not_hidden_by_the_averages()
