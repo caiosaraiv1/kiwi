@@ -86,3 +86,7 @@ Documentação: [design e plano](docs/design.md), [medições dos protótipos](d
 - [uPlot](https://github.com/leeoniya/uPlot) (MIT)
 - [Inter Tight](https://github.com/rsms/inter-tight) (OFL 1.1)
 - [SQLite](https://sqlite.org) (domínio público)
+
+## Licença
+
+O código do Kiwi usa a [licença MIT](LICENSE). Os componentes acima mantêm as próprias licenças.
