@@ -107,14 +107,14 @@ Cada projeto depende só do `Kiwi.Core`; apenas o `Kiwi.App` conhece todos. É i
 Pronto quando: tudo compila e as interfaces estão congeladas. Mudá-las depois afeta todas as trilhas.
 
 ### Etapa 2: trilhas paralelas
-Nenhuma depende da outra; todas usam os contratos e os dados de teste da etapa 1.
+Nenhuma depende da outra; todas usam os contratos e os dados de teste da etapa 1. Decisões e pendências em [etapa-2.md](etapa-2.md).
 
-- [ ] **2A, captura (`Kiwi.Capture`):** iniciar e encerrar o PresentMon, ler quadros em fluxo, tratar queda do processo.
-- [ ] **2B, sensores (`Kiwi.Sensors`):** leitura a cada 2 s, funcionamento sem PawnIO, modo seguro.
-- [ ] **2C, detecção (`Kiwi.Detection`):** as quatro camadas, abertura e fechamento do jogo, primeiro plano. Testes com listas simuladas, incluindo o falso positivo do DS4Windows.
-- [ ] **2D, armazenamento (`Kiwi.Storage`):** gravação em lotes, histórico, retenção de 30 dias, recuperação de sessão interrompida.
-- [ ] **2E, análise (`Kiwi.Core`):** FPS médio, 1% low, travadinhas, tempo abaixo da meta, comparação e regras. Testes com valores calculados à mão.
-- [ ] **2F, relatório (`Kiwi.Report`):** modelo HTML, redução de pontos, gráficos. Usa um resumo de exemplo, sem esperar a 2E.
+- [x] **2A, captura (`Kiwi.Capture`):** iniciar e encerrar o PresentMon, ler quadros em fluxo, tratar queda do processo.
+- [x] **2B, sensores (`Kiwi.Sensors`):** leitura a cada 2 s, funcionamento sem PawnIO, modo seguro.
+- [x] **2C, detecção (`Kiwi.Detection`):** as quatro camadas, abertura e fechamento do jogo, primeiro plano. Testes com listas simuladas, incluindo o falso positivo do DS4Windows.
+- [x] **2D, armazenamento (`Kiwi.Storage`):** gravação em lotes, histórico, retenção de 30 dias, recuperação de sessão interrompida.
+- [x] **2E, análise (`Kiwi.Core`):** FPS médio, 1% low, travadinhas, tempo abaixo da meta, comparação e regras. Testes com valores calculados à mão.
+- [x] **2F, relatório (`Kiwi.Report`):** modelo HTML, redução de pontos, gráficos. Usa um resumo de exemplo, sem esperar a 2E.
 
 ### Etapa 3: integração (sequencial)
 - [ ] Ciclo completo no `Kiwi.App`: detectar, coletar, encerrar, analisar, gerar e notificar.
