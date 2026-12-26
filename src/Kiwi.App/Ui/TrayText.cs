@@ -52,7 +52,7 @@ internal static class TrayText
         {
             MonitorState.Measuring measuring => new MenuEntry.Header(
                 $"Medindo {measuring.Game.Name}",
-                measuring.ChosenByUser ? "Você escolheu este app. O Kiwi vai lembrar." : ActiveTime(measuring.ActiveTime())),
+                Detail(measuring)),
             MonitorState.OnlineDisabled online => new MenuEntry.Header(
                 $"{online.Game.Name} não está sendo medido",
                 "Jogos online ficam desligados até você ativar"),
@@ -73,6 +73,15 @@ internal static class TrayText
             new MenuEntry.Separator(),
             new MenuEntry.Item(MenuCommand.Quit, "Sair do Kiwi"),
         ];
+    }
+
+    // The choice is confirmed at first; after that the time says more.
+    private static string Detail(MonitorState.Measuring measuring)
+    {
+        var active = measuring.ActiveTime();
+        return measuring.ChosenByUser && active < TimeSpan.FromMinutes(1)
+            ? "Você escolheu este app. O Kiwi vai lembrar."
+            : ActiveTime(active);
     }
 
     public static string ActiveTime(TimeSpan time)

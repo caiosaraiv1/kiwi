@@ -20,7 +20,7 @@ internal interface IMonitor
     void MonitorForegroundApp();
 
     /// <summary>
-    /// Saves the choices of a game and acts on them at once: a game that is now ignored, or an online one
+    /// Saves the choices of a game before returning, and then acts on them: a game that is now ignored, or an online one
     /// that was turned off, stops being measured and gets its report as if it had closed; an online game
     /// that is open and was enabled starts being measured. A new target only counts for later sessions.
     /// </summary>

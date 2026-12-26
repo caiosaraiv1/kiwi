@@ -61,7 +61,7 @@ internal sealed class GameMonitor : IMonitor
         {
             // Asked now: later another app may be in the foreground.
             if (_detector.GetForegroundApp() is { } game)
-                Post(() => Save(game, _settings.Get(game) with { Rule = DetectionRule.Include }));
+                Apply(game, _settings.Get(game) with { Rule = DetectionRule.Include });
         }
         catch (Exception e)
         {
@@ -69,7 +69,21 @@ internal sealed class GameMonitor : IMonitor
         }
     });
 
-    public void Apply(Game game, GameSettings settings) => Post(() => Save(game, settings));
+    // Saved before returning, because the settings window reads the store again right after.
+    public void Apply(Game game, GameSettings settings)
+    {
+        try
+        {
+            _settings.Save(game, settings);
+        }
+        catch (Exception e)
+        {
+            _log.Write("Configurações", e);
+        }
+
+        // Wakes the loop, to act on it.
+        Post(() => { });
+    }
 
     /// <summary>
     /// Runs until cancelled, and then ends the current session, report included, before returning.
@@ -224,8 +238,6 @@ internal sealed class GameMonitor : IMonitor
         if (settings.Rule != DetectionRule.Ignore && !_settings.GetAll().Any(saved => saved.Game.Equals(game)))
             _settings.Save(game, settings);
     }
-
-    private void Save(Game game, GameSettings settings) => _settings.Save(game, settings);
 
     private bool MayMeasure(OpenGame open)
     {

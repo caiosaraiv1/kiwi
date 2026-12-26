@@ -7,8 +7,8 @@ public class TrayTextTests
 {
     private static readonly Game Rdr2 = new(@"C:\Games\RDR2.exe", "Red Dead Redemption 2");
 
-    private static MonitorState Measuring(bool chosen = false) =>
-        new MonitorState.Measuring(Rdr2, () => new TimeSpan(1, 4, 30), chosen);
+    private static MonitorState Measuring() =>
+        new MonitorState.Measuring(Rdr2, () => new TimeSpan(1, 4, 30), ChosenByUser: false);
 
     [Fact]
     public void WaitingOffersToMonitorTheCurrentApp()
@@ -40,11 +40,13 @@ public class TrayTextTests
     }
 
     [Fact]
-    public void MeasuringAnAppTheUserChoseSaysSo()
+    public void MeasuringAnAppTheUserChoseSaysSoInTheFirstMinute()
     {
-        var header = Assert.IsType<MenuEntry.Header>(TrayText.Menu(Measuring(chosen: true), hasReport: true)[0]);
+        static string Detail(int seconds) => Assert.IsType<MenuEntry.Header>(TrayText.Menu(
+            new MonitorState.Measuring(Rdr2, () => TimeSpan.FromSeconds(seconds), ChosenByUser: true), hasReport: true)[0]).Detail;
 
-        Assert.Equal("Você escolheu este app. O Kiwi vai lembrar.", header.Detail);
+        Assert.Equal("Você escolheu este app. O Kiwi vai lembrar.", Detail(59));
+        Assert.Equal("1 min de jogo ativo", Detail(60));
     }
 
     [Fact]
