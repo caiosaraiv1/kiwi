@@ -2,7 +2,7 @@
 
 Monitor leve que roda em segundo plano durante o jogo, coleta métricas e gera um relatório da sessão com sugestões de melhoria.
 
-Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md). Etapas 1, 2 e 3 concluídas: o app está montado e falta a validação com jogos reais (etapa 4).
+Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md). Etapas 1, 2 e 3 concluídas. Etapa 4 em andamento: o app já mediu uma sessão de 1 hora do RDR2, e a versão 0.9.0 foi publicada como pré-lançamento em 26/12/2026.
 
 ## 1. Decisões
 
@@ -126,11 +126,27 @@ Decisões e consumo em [etapa-3.md](etapa-3.md).
 ### Etapa 4: validação
 Podem ser feitas em qualquer ordem, mas uma de cada vez, porque compartilham o mesmo PC e afetariam as medições.
 
-- [ ] Sessão real de RDR2 com pelo menos 1 hora, dentro dos limites de consumo.
-- [ ] Alt-tab, jogo minimizado, sessão curta e encerramento forçado do Kiwi.
-- [ ] Execução com e sem PawnIO.
-- [ ] FPS e sensores comparados com o AMD Adrenalin (pendente desde a etapa 0).
-- [ ] README com instalação, uso e capturas do relatório.
+**Feito**
+- [x] **Sessão real de RDR2 com pelo menos 1 hora.** Em 26/12/2026: 1 h 4 min, 59 min em primeiro plano, 450 mil quadros sem falha de captura. O aviso apareceu ao fechar o jogo e o relatório abriu.
+- [x] **Alt-tab com jogo real:** o tempo fora do jogo ficou de fora das estatísticas na mesma sessão.
+- [x] **Jogo minimizado:** conferido com uma janela de teste.
+- [x] **Encerramento forçado do Kiwi:** conferido com uma janela de teste. A sessão foi recuperada, com perda de cerca de 2 s.
+- [x] **Execução com PawnIO:** a temperatura do processador apareceu no relatório do RDR2.
+- [x] **README** com instalação, uso e capturas do relatório.
+- [x] **Versão 0.9.0** em `.zip`, testada com uma janela de FPS conhecido: 100,0 medidos, 100 esperados.
+
+**Falta**
+- [ ] **Consumo com jogo real em sessão longa, somando o PresentMon.** Medido só em parte: o `Kiwi.exe` teve pico de cerca de 40 MB de memória reservada (bytes privados, medida mais rigorosa que a do limite) e menos de 0,1% de CPU. O PresentMon não foi medido nessa sessão; nos testes, usou cerca de 5 MB.
+- [ ] **Sessão curta no app real.** O descarte abaixo de 5 minutos só passou nos testes automatizados.
+- [ ] **App completo sem PawnIO.** Só os protótipos e os testes rodaram sem ele.
+- [ ] **FPS e sensores comparados com o AMD Adrenalin** (pendente desde a etapa 0).
+- [ ] **Jogo online em modo seguro,** inclusive com um jogo comum aberto junto.
+- [ ] **Avisos pela central de notificações.**
+- [ ] **Telas com escala diferente de 100%** e modo de alto contraste.
+- [ ] **Calibrar os limiares** da seção 4 com mais sessões reais.
+
+**Proposta, a decidir**
+- Comparação entre sessões de durações muito diferentes: o relatório de 1 hora disse que o FPS "piorou" em relação a uma sessão de 7 minutos, o que não indica um problema.
 
 ## 4. Regras iniciais de diagnóstico
 Limiares são ponto de partida, a calibrar com sessões reais.
@@ -146,7 +162,7 @@ Limiares são ponto de partida, a calibrar com sessões reais.
 O uso total da CPU engana: um jogo pode estar limitado por um único núcleo com a CPU em 30%. Por isso a regra olha para a GPU.
 
 ## 5. Riscos em aberto
-- O app completo ficou em até 24,5 MB com uma janela de teste. Falta medir com um jogo real em sessão longa.
+- O app completo ficou em até 24,5 MB com uma janela de teste. Com o RDR2 por 1 hora, falta a medição que soma o PresentMon (etapa 4).
 - A 9060 XT é lida pelo LibreHardwareMonitor, mas os valores ainda não foram comparados com os do Adrenalin.
-- O PresentMon já ficou até 29 s sem entregar quadros em testes com uma janela simples, por causa desconhecida. Não se repetiu na sessão do RDR2.
+- O PresentMon já ficou até 29 s sem entregar quadros em testes com uma janela simples, por causa desconhecida. Não se repetiu nas sessões do RDR2, inclusive na de 1 hora.
 - Não encontramos posição oficial da Blizzard sobre ferramentas assim no Overwatch. Há relato de que o FACEIT bloqueia o PawnIO.

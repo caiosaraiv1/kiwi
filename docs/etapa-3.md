@@ -1,6 +1,6 @@
 # Etapa 3: o app montado
 
-**Situação:** concluída em 25/12/2026. O ciclo completo funciona com uma janela de teste. **Ainda não foi usado com um jogo real nem como administrador:** isso é a etapa 4.
+**Situação:** concluída em 25/12/2026. O ciclo completo funciona com uma janela de teste. Em 26/12/2026, já como administrador, mediu também uma sessão de 1 hora do RDR2. O andamento da validação está na etapa 4 do [design.md](design.md).
 
 ## Como se encaixa
 - `Program.cs` monta as peças e garante uma única instância. Abrir o Kiwi de novo mostra as configurações do que já está rodando.
