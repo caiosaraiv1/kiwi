@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kiwi.App/Kiwi.App.csproj" />
+    <Project Path="src/Kiwi.Capture/Kiwi.Capture.csproj" />
+    <Project Path="src/Kiwi.Core/Kiwi.Core.csproj" />
+    <Project Path="src/Kiwi.Detection/Kiwi.Detection.csproj" />
+    <Project Path="src/Kiwi.Report/Kiwi.Report.csproj" />
+    <Project Path="src/Kiwi.Sensors/Kiwi.Sensors.csproj" />
+    <Project Path="src/Kiwi.Storage/Kiwi.Storage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kiwi.Capture.Tests/Kiwi.Capture.Tests.csproj" />
+    <Project Path="tests/Kiwi.Core.Tests/Kiwi.Core.Tests.csproj" />
+    <Project Path="tests/Kiwi.Detection.Tests/Kiwi.Detection.Tests.csproj" />
+    <Project Path="tests/Kiwi.Report.Tests/Kiwi.Report.Tests.csproj" />
+    <Project Path="tests/Kiwi.Sensors.Tests/Kiwi.Sensors.Tests.csproj" />
+    <Project Path="tests/Kiwi.Storage.Tests/Kiwi.Storage.Tests.csproj" />
+    <Project Path="tests/Kiwi.TestData/Kiwi.TestData.csproj" />
+  </Folder>
+</Solution>
