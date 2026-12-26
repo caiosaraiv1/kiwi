@@ -1,0 +1,105 @@
+/* Colors are the claro.* and escuro.* tokens of the Penpot file. */
+:root {
+  --bg: #FFFFFF; --leaf: #F3F5EE; --ink: #1A1C16; --ink2: #5F6357; --line: #DFE2D8;
+  --kiwi: #46780F; --gpu: #2A6FC9; --cpu: #A8622D; --alert: #B3361B;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121310; --leaf: #1B1C18; --ink: #F1F3EA; --ink2: #A7AB9D; --line: #33352E;
+    --kiwi: #A9D25A; --gpu: #5B9BEA; --cpu: #C07A42; --alert: #FF8A6B;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--ink); padding: 48px 24px 96px;
+  font: 400 15px/22px "Inter Tight", "Segoe UI", system-ui, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.page { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 96px; }
+ul { list-style: none; }
+h1 { font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -1.68px; }
+h2.large, .value { font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -.68px; }
+h2, h3 { font-size: 22px; line-height: 28px; font-weight: 600; }
+.lead, .why { font-size: 17px; line-height: 26px; color: var(--ink2); }
+.game { font-size: 17px; line-height: 22px; font-weight: 600; }
+.muted { color: var(--ink2); }
+.small { font-size: 13px; line-height: 18px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.top { display: flex; flex-direction: column; gap: 64px; }
+.top > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; line-height: 22px; font-weight: 600; }
+.opening { display: flex; justify-content: space-between; align-items: center; gap: 32px; }
+.verdict { max-width: 612px; min-width: 0; display: flex; flex-direction: column; gap: 20px; overflow-wrap: break-word; }
+.verdict .lead { max-width: 560px; }
+.slice { width: 336px; max-width: 100%; flex: none; padding-bottom: 6px; text-align: center; }
+.slice svg { display: block; width: 100%; height: auto; }
+.slice text { font-size: 13px; fill: var(--ink2); }
+.slice p { margin: 6px auto 0; max-width: 300px; }
+
+.strip { margin-top: 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 236px)); justify-content: space-between; gap: 24px 32px; }
+.figures li { display: flex; flex-direction: column; gap: 4px; }
+.change { display: flex; align-items: center; gap: 6px; padding-top: 8px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.change svg { flex: none; fill: none; stroke: var(--ink2); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.note { margin-top: 20px; }
+
+.advice ul { margin-top: 8px; }
+.advice li { display: flex; gap: 48px; padding: 28px 0; }
+.advice li + li { border-top: 1px solid var(--line); }
+.advice h3 { flex: 0 1 472px; }
+.advice .why { flex: 0 1 520px; }
+.advice > p { margin-top: 24px; }
+
+.detail { display: flex; flex-direction: column; gap: 56px; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 24px; margin-bottom: 16px; }
+.chart-head p { margin-top: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.legend strong { font-weight: 600; color: var(--ink); }
+.swatch { width: 16px; height: 3px; border-radius: 1px; }
+.swatch.band { height: 12px; border-radius: 2px; background: var(--kiwi); opacity: .2; }
+
+/* The plot takes all but 50px, where the values of the vertical axis go. */
+.area { position: relative; font-size: 12px; line-height: 16px; color: var(--ink2); }
+.area > * { position: absolute; white-space: nowrap; }
+.shade { top: 0; background: var(--leaf); }
+.grid { left: 0; right: 50px; height: 1px; background: var(--line); }
+.y { left: calc(100% - 40px); }
+.goal { left: 0; right: 50px; height: 2px; background: repeating-linear-gradient(90deg, var(--alert) 0 9px, transparent 9px 16px); }
+.goal-name { left: 0; color: var(--alert); font-weight: 600; }
+.plot { left: 0; top: 0; right: 50px; touch-action: pan-y; }
+.plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.pointer { width: 1px; background: var(--ink); pointer-events: none; }
+.tip { padding: 4px 8px; border-radius: 6px; background: var(--ink); color: var(--bg); font-weight: 600; pointer-events: none; }
+.pointer[hidden], .tip[hidden] { display: none; }
+
+footer { border-top: 1px solid var(--line); padding-top: 24px; font-size: 13px; line-height: 20px; color: var(--ink2); }
+footer p + p { margin-top: 4px; }
+
+@media screen and (max-width: 900px) {
+  .page { gap: 64px; }
+  .top { gap: 40px; }
+  .opening { flex-direction: column; align-items: stretch; }
+  .slice { align-self: center; }
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .advice li { flex-direction: column; gap: 8px; }
+  .advice h3, .advice .why { flex: none; }
+}
+@media screen and (max-width: 520px) {
+  body { padding-top: 24px; }
+  h1 { font-size: 40px; line-height: 44px; letter-spacing: -1.2px; }
+}
+@media print {
+  @page { margin: 12mm; }
+  body { padding: 0; }
+  .page { gap: 40px; }
+  h1 { font-size: 40px; line-height: 44px; letter-spacing: -1.2px; }
+  .opening { gap: 16px; }
+  .slice { width: 240px; }
+  .figures { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .chart, .figures, .advice li { break-inside: avoid; }
+  h2, .chart-head { break-after: avoid; }
+  .uplot, .u-wrap, .uplot canvas { width: 100% !important; }
+  .pointer, .tip { display: none; }
+}
