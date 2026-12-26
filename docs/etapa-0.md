@@ -94,7 +94,7 @@ Publicou e rodou, lendo os mesmos sensores (uso e GPU, sem PawnIO), com 20 aviso
 - O PresentMon cria um `conhost.exe` próprio, que entra na conta dos 50 MB.
 - Se o host for morto à força, sobra uma sessão ETW, removida na próxima inicialização.
 - Sem PawnIO e administrador não há temperatura nem clock da CPU. Os contadores do Windows deram um clock plausível (3,9 a 4,6 GHz) sem driver.
-- O PresentMon pode ficar segundos sem entregar quadros: na rodada padrão, intervalos de 16,7 s, 29 s e 1,7 s, com o apresentador ainda a 144 FPS e o aviso de `overflowed present events`. O quadro seguinte aparece com um frametime enorme e estraga o 1% low. Intervalos menores (1,4 a 2,3 s) apareceram em dois experimentos curtos. A causa não foi identificada (suspeita, não confirmada: uso do desktop durante o teste).
+- O PresentMon pode ficar segundos sem entregar quadros: na rodada padrão, intervalos de 16,7 s, 29 s e 1,7 s, com o apresentador ainda a 144 FPS e o aviso de `overflowed present events`. O quadro seguinte aparece com um frametime enorme e estraga o 1% low. Intervalos menores (1,4 a 2,3 s) apareceram em dois experimentos curtos. A causa não foi identificada (suspeita, não confirmada: uso do desktop durante o teste). Hipótese ainda não confirmada: um quadro sem confirmação de exibição trava a fila do PresentMon até o buffer de 2048 quadros transbordar (14,2 s a 144 FPS). Duas capturas simultâneas de 9 min, com e sem `--no_track_display`, não tiveram nenhum intervalo acima de 100 ms, então a falha não se repetiu e a opção não foi adotada.
 - O working set privado vem de `PROCESS_MEMORY_COUNTERS_EX2` e bateu com o contador de desempenho do Windows.
 
 ## Fora da conta
