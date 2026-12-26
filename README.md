@@ -9,7 +9,7 @@ Monitor leve de desempenho para jogos no Windows. Ele fica na bandeja, percebe q
 
 *Relatório gerado a partir de uma sessão de exemplo.*
 
-> **Em desenvolvimento.** O Kiwi foi feito e testado em um único computador (Ryzen 7 5700X, Radeon RX 9060 XT). O app completo ainda não passou por uma sessão longa com jogo real, e outras peças não foram testadas.
+> **Em desenvolvimento.** O Kiwi foi feito e testado em um único computador (Ryzen 7 5700X, Radeon RX 9060 XT). O app completo já mediu uma sessão de 1 hora do RDR2, mas outras peças ainda não foram testadas.
 
 ## O que ele faz
 
