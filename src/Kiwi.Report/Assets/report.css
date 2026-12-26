@@ -67,7 +67,8 @@ h2, h3 { font-size: 22px; line-height: 28px; font-weight: 600; }
 .grid { left: 0; right: 50px; height: 1px; background: var(--line); }
 .y { left: calc(100% - 40px); }
 .goal { left: 0; right: 50px; height: 2px; background: repeating-linear-gradient(90deg, var(--alert) 0 9px, transparent 9px 16px); }
-.goal-name { left: 0; color: var(--alert); font-weight: 600; }
+/* Its own background, for when the line of the FPS passes behind. */
+.goal-name { left: 0; padding-right: 4px; background: var(--bg); color: var(--alert); font-weight: 600; }
 .plot { left: 0; top: 0; right: 50px; touch-action: pan-y; }
 .plot:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .pointer { width: 1px; background: var(--ink); pointer-events: none; }

@@ -168,8 +168,9 @@ internal static class Charts
             .Append($"role=\"img\" aria-label=\"{Escape(chart.Description)} Use as setas para ler cada momento.\"></div>");
         if (chart.Target is { } target)
         {
-            var y = Y(target);
-            html.Append($"<div class=\"goal\" style=\"top:{Css(y - 1)}px;height:1.5px\"></div>")
+            // On whole pixels, or the thin dashes blur and lose their color.
+            var y = Math.Round(Y(target));
+            html.Append($"<div class=\"goal\" style=\"top:{Css(y - 1)}px\"></div>")
                 .Append($"<span class=\"goal-name\" style=\"top:{Css(y + 6)}px\">Meta {Integer(target)}</span>");
         }
 

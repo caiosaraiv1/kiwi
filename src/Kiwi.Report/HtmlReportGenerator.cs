@@ -175,7 +175,7 @@ public sealed class HtmlReportGenerator : IReportGenerator
             var summary = analysis.Summary;
             var calm = !Narrative.HasEnoughFrames(summary) ? "Faltam dados para sugerir um ajuste."
                 : analysis.Worst is null && summary.AverageFps >= summary.Info.TargetFps
-                    && summary.PercentBelowTarget < 5
+                    && summary.PercentBelowTarget < 5 && summary.StutterCount < 3
                     ? "Nada a ajustar nesta sessão."
                     : "Os dados desta sessão não apontam um ajuste específico.";
             html.Append($"<p class=\"why\">{calm}</p>");

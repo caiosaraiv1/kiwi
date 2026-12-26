@@ -46,6 +46,8 @@ public sealed partial class DocumentTests
         Assert.Contains("Red Dead Redemption 2", report);
         Assert.Contains("25 de dezembro de 2026, 21:16 às 21:29", report);
         Assert.Contains("apagados em 24 de janeiro", report);
+        // On target, but with 39 stutters.
+        Assert.DoesNotContain("Nada a ajustar", report);
         Assert.Contains("uPlot (v1.6.32)", report);
         Assert.Contains("Copyright (c) 2022 Leon Sorokin", report);
         Assert.Contains("SIL OPEN FONT LICENSE", report);
