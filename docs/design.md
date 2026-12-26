@@ -2,7 +2,7 @@
 
 Monitor leve que roda em segundo plano durante o jogo, coleta métricas e gera um relatório da sessão com sugestões de melhoria.
 
-Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md).
+Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md). Etapa 1 concluída: contratos congelados em `src/Kiwi.Core`.
 
 ## 1. Decisões
 
@@ -100,9 +100,9 @@ Cada projeto depende só do `Kiwi.Core`; apenas o `Kiwi.App` conhece todos. É i
 **Ponto de decisão:** se algo falhar, rever o design antes de seguir. Alternativas: ADLX para a GPU; Native AOT ou outra linguagem para a memória.
 
 ### Etapa 1: contratos (sequencial e curta)
-- [ ] Criar a solução, os projetos e os projetos de teste.
-- [ ] Definir no `Kiwi.Core` os modelos (quadro, amostra de sensor, sessão, resumo, sugestão) e as interfaces de captura, sensores, detecção, armazenamento e relatório.
-- [ ] Salvar uma sessão real da etapa 0 como dado de teste, mais uma sintética com travadinhas.
+- [x] Criar a solução, os projetos e os projetos de teste.
+- [x] Definir no `Kiwi.Core` os modelos (quadro, amostra de sensor, sessão, resumo, sugestão) e as interfaces de captura, sensores, detecção, armazenamento e relatório.
+- [x] Salvar uma sessão real da etapa 0 como dado de teste, mais uma sintética com travadinhas.
 
 Pronto quando: tudo compila e as interfaces estão congeladas. Mudá-las depois afeta todas as trilhas.
 
