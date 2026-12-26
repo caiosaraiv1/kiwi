@@ -11,6 +11,9 @@ public interface ISensorReaderFactory
 
 public interface ISensorReader : IDisposable
 {
+    /// <summary>The processor's name comes from Windows, not from its driver, so it is known in safe mode too.</summary>
+    Hardware Hardware { get; }
+
     /// <summary>Reads all sensors now. An unavailable sensor gives null instead of an exception.</summary>
     SensorReadings Read();
 }

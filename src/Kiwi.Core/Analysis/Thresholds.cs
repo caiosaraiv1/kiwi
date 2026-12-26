@@ -40,6 +40,16 @@ internal static class Thresholds
     public const double HeadroomFactor = 1.3;
     public const double HeadroomShare = 0.8;
 
+    // Worst stretch.
+
+    /// <summary>The session is judged in steps of this much counted frame time.</summary>
+    public const double StretchStepMs = 30_000;
+
+    public const double MinStretchMs = 120_000;
+
+    /// <summary>Share of the samples of the stretch in which a limit must hold to be its cause.</summary>
+    public const double CauseShare = 0.5;
+
     // FPS limiter or V-Sync: a steady pace next to a usual cap.
 
     public static readonly double[] FpsCaps = [30, 40, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 180, 240];

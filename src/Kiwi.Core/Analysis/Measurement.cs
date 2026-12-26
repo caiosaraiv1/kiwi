@@ -17,7 +17,8 @@ internal readonly record struct Gameplay(double TimeMs, double AverageFps, doubl
 /// <param name="Active">Per sensor sample, whether it was taken in the foreground.</param>
 /// <param name="Windows">Per sensor sample.</param>
 internal sealed record Measurement(
-    SessionSummary Summary, Gameplay Gameplay, bool[] Counted, bool[] Active, Window[] Windows)
+    SessionSummary Summary, Gameplay Gameplay, IReadOnlyList<TimeSpan> Stutters,
+    bool[] Counted, bool[] Active, Window[] Windows)
 {
     public static Measurement Of(SessionData session)
     {
@@ -98,7 +99,7 @@ internal sealed record Measurement(
             : new Gameplay(
                 lateMs, lateCount * 1000 / lateMs, OnePercentLow(frames, counted, firstLate, lateCount), lateStutters);
 
-        return new Measurement(summary, gameplay, counted, active, windows);
+        return new Measurement(summary, gameplay, stutters.Starts, counted, active, windows);
     }
 
     // A heap of only the slowest frames, instead of sorting a copy of millions.

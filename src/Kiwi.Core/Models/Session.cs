@@ -31,7 +31,11 @@ public readonly record struct FocusChange(TimeSpan Time, bool IsForeground);
 /// <summary>What is known when a session starts.</summary>
 /// <param name="TargetFps">Target in force at the time, so that old sessions keep their own.</param>
 /// <param name="SafeMode">Online game: the CPU driver was not consulted.</param>
-public sealed record SessionInfo(Guid Id, Game Game, DateTimeOffset StartedAt, double TargetFps, bool SafeMode);
+public sealed record SessionInfo(
+    Guid Id, Game Game, DateTimeOffset StartedAt, double TargetFps, bool SafeMode, Hardware? Hardware = null);
+
+/// <summary>Short product names, such as "Ryzen 7 5700X" and "Radeon RX 9060 XT". Null means unknown.</summary>
+public sealed record Hardware(string? Cpu, string? Gpu);
 
 /// <summary>Everything recorded in a session. Lists are ordered by time.</summary>
 /// <param name="Duration">Total time, foreground or not.</param>
