@@ -12,8 +12,8 @@ public sealed record SensorStats(double Average, double Maximum);
 /// </summary>
 /// <param name="FrameCount">Frames used in the statistics. When 0, the FPS figures are 0 too.</param>
 /// <param name="AverageFps">Frames divided by the sum of their frame times.</param>
-/// <param name="OnePercentLowFps">FPS equivalent of the mean frame time of the slowest 1% of frames, at least one frame.</param>
-/// <param name="PercentBelowTarget">Share of the time, 0 to 100, spent in frames slower than the target.</param>
+/// <param name="OnePercentLowFps">FPS equivalent of the mean frame time of the slowest 1% of frames, rounded down but at least one.</param>
+/// <param name="PercentBelowTarget">Frames slower than the target, as a share (0 to 100) of the sum of the frame times.</param>
 public sealed record SessionSummary(
     SessionInfo Info,
     TimeSpan TotalTime,

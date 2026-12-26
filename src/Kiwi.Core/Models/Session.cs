@@ -4,7 +4,10 @@ namespace Kiwi.Core.Models;
 
 /// <summary>One frame presented by the game.</summary>
 /// <param name="Time">When the frame was presented.</param>
-/// <param name="FrameTimeMs">Time since the previous frame.</param>
+/// <param name="FrameTimeMs">
+/// Time since the previous frame of the same swap chain, always positive. The pause while a game replaces
+/// its swap chain is therefore not a slow frame.
+/// </param>
 /// <param name="AfterGap">
 /// The capture lost the frames right before this one, so <paramref name="FrameTimeMs"/> spans the hole
 /// and says nothing about the game. Statistics must leave it out; a real stutter is never marked.
