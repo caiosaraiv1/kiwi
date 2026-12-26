@@ -4,6 +4,9 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>Kiwi</AssemblyName>
+    <!-- Without it, the native libraries of every other system come along. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
     <!-- The name Windows shows on the notifications. -->
     <AssemblyTitle>Kiwi</AssemblyTitle>
     <!-- Only the settings window uses WinForms, loaded when it is opened. -->
@@ -26,6 +29,11 @@
     <ProjectReference Include="../Kiwi.Detection/Kiwi.Detection.csproj" />
     <ProjectReference Include="../Kiwi.Storage/Kiwi.Storage.csproj" />
     <ProjectReference Include="../Kiwi.Report/Kiwi.Report.csproj" />
+  </ItemGroup>
+
+  <!-- Downloaded by scripts/get-presentmon.ps1. Program.cs tells the user when it is missing. -->
+  <ItemGroup Condition="Exists('../../tools/PresentMon.exe')">
+    <None Include="../../tools/PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- So that no other file of the app sees WinForms or Drawing names by accident. -->

@@ -197,7 +197,8 @@ internal sealed class GamesPage : Page
             Name = "toggle|" + game.ExecutablePath,
             AccessibleName = $"Voltar a medir {game.Name}",
         };
-        button.Click += (_, _) => Change(game, current => current with { Rule = DetectionRule.Automatic });
+        // Include and not Automatic: an app added by hand would otherwise not be found again.
+        button.Click += (_, _) => Change(game, current => current with { Rule = DetectionRule.Include });
         return new GameRow(Theme, game.Name, null, button);
     }
 
