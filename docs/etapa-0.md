@@ -1,6 +1,30 @@
 # Etapa 0: protótipos
 
-**O RDR2 e a comparação com o AMD Adrenalin ainda não foram medidos.** Os números abaixo usam um apresentador de teste (uma janela D3D11 a 144 FPS), que não exige nada da GPU nem da CPU como um jogo. Por isso nenhuma caixa da etapa 0 no `design.md` foi marcada.
+**Situação:** a 0C está concluída, com uma sessão real do RDR2. A 0A e a 0B continuam abertas, porque os valores ainda não foram comparados com os do AMD Adrenalin.
+
+## Sessão com o RDR2 (25/12/2026)
+
+Duração de 12 min 38 s, sem administrador e sem PawnIO, com a configuração ajustada. A medição parou sozinha quando o jogo fechou.
+
+| Consumo (média / pico) | Resultado | Limite |
+|---|---|---|
+| **Working set privado, total** | **19,68 / 21,89 MB** | 50 MB |
+| Bytes privados, total | 23,76 / 25,91 MB | referência |
+| Working set, total | 66,13 / 68,15 MB | referência |
+| CPU, total | 0,062% | 1% |
+| Tendência do WS privado após 2 min | -1,16 MB/h | sem crescimento contínuo |
+
+| Jogo | Resultado |
+|---|---|
+| FPS no trecho principal (571 s) | média 109,6; 1% low 63,9 |
+| FPS no trecho inicial (177 s) | média 86,3 |
+| Uso da GPU | 95% ou mais em 96% das leituras após 3 min |
+| Temperatura da GPU | máxima de 67 °C |
+| Clock da GPU | mediana de 3258 MHz, máximo de 3354 MHz |
+| Uso da CPU | média de 37%, máximo de 57% |
+
+- **O jogo recriou a swap chain aos 185 s.** As duas foram usadas em sequência, sem se misturar. O resumo do protótipo considera só a maior e deixa o trecho inicial de fora: a 2A e a 2E precisam juntar trechos em sequência.
+- Não houve falha longa de captura. O maior intervalo entre quadros foi de 0,87 s, aos 86 s.
 
 ## Como rodar
 
@@ -35,7 +59,9 @@ No 0C, rode o `.exe` direto: `dotnet run` acrescenta um processo que consome mem
 
 Se o resumo disser que nenhum quadro foi capturado, o jogo provavelmente está elevado ou em outra conta. Repita em um terminal de administrador e registre isso.
 
-## 0C: resultados medidos
+## 0C: resultados com a janela de teste
+
+Estes números usam uma janela D3D11 a 144 FPS, que não exige da GPU nem da CPU como um jogo. Serviram para escolher a configuração.
 
 Máquina: Windows 11, 16 threads. Uma execução de 10,5 min por configuração, em sequência, com o PC possivelmente em uso: diferenças de 1 a 2 MB ou de centésimos de % de CPU são ruído. Memória em MB, como média / pico.
 
@@ -103,7 +129,7 @@ Não foram medidos: o custo do ETW e do DWM no kernel, os buffers da sessão ETW
 
 ## Pendências
 
-- Rodar com o RDR2 (0A, 0B e 0C) e comparar com o Adrenalin.
+- Comparar FPS e sensores com o Adrenalin durante o RDR2 (fecha a 0A e parte da 0B).
 - Conferir o limite de RAM com o app completo (bandeja, detecção, SQLite e relatório).
 - Investigar os intervalos sem quadros e tratar isso na captura (2A). Vale também ler a saída do PresentMon sem alocar uma string por quadro.
 - Comparar os sensores com e sem PawnIO, e testar um jogo elevado.
