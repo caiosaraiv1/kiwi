@@ -6,18 +6,20 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  test:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Build every project
-        shell: pwsh
-        run: |
-          $projects = git ls-files '*.csproj'
-          foreach ($project in $projects) {
-            dotnet build $project -c Release
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+      - run: dotnet test Kiwi.slnx -c Release
+  prototypes:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # Builds the other prototypes too, through its references.
+      - run: dotnet build prototypes/LoadTest -c Release
