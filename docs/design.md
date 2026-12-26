@@ -2,7 +2,7 @@
 
 Monitor leve que roda em segundo plano durante o jogo, coleta métricas e gera um relatório da sessão com sugestões de melhoria.
 
-Status: design aprovado em 25/12/2026. Etapa 0 em andamento: protótipos prontos e consumo validado com o RDR2; falta comparar FPS e sensores com o AMD Adrenalin. Resultados em [etapa-0.md](etapa-0.md).
+Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md).
 
 ## 1. Decisões
 
@@ -88,10 +88,12 @@ Cada projeto depende só do `Kiwi.Core`; apenas o `Kiwi.App` conhece todos. É i
 ### Etapa 0: protótipo descartável
 0A e 0B em paralelo; 0C depois das duas.
 
-- [ ] **0A, FPS:** capturar os quadros do RDR2 com o PresentMon. Confirmar também a licença e a permissão exigida.
+- [x] **0A, FPS:** capturar os quadros do RDR2 com o PresentMon. Confirmar também a licença e a permissão exigida.
   - Pronto quando: o FPS medido bate com o de outro medidor.
-- [ ] **0B, sensores:** ler uso, temperatura e clock do 5700X e da 9060 XT, com e sem PawnIO.
+  - Encerrada em 25/12/2026 sem essa comparação no RDR2; o FPS bateu com o de uma janela de teste de FPS conhecido.
+- [x] **0B, sensores:** ler uso, temperatura e clock do 5700X e da 9060 XT, com e sem PawnIO.
   - Pronto quando: os valores são coerentes com os do AMD Adrenalin.
+  - Encerrada em 25/12/2026 sem essa comparação e sem o teste com PawnIO; o uso da CPU bateu com o do Windows.
 - [x] **0C, consumo:** rodar 0A e 0B juntos com o RDR2 aberto por pelo menos 10 minutos.
   - Pronto quando: fica dentro dos limites de RAM e CPU, sem crescimento contínuo de memória.
 
@@ -124,7 +126,8 @@ Podem ser feitas em qualquer ordem, mas uma de cada vez, porque compartilham o m
 
 - [ ] Sessão real de RDR2 com pelo menos 1 hora, dentro dos limites de consumo.
 - [ ] Alt-tab, jogo minimizado, sessão curta e encerramento forçado do Kiwi.
-- [ ] Execução sem PawnIO.
+- [ ] Execução com e sem PawnIO.
+- [ ] FPS e sensores comparados com o AMD Adrenalin (pendente desde a etapa 0).
 - [ ] README com instalação, uso e capturas do relatório.
 
 ## 4. Regras iniciais de diagnóstico

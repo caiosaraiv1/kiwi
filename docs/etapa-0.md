@@ -1,6 +1,6 @@
 # Etapa 0: protótipos
 
-**Situação:** a 0C está concluída, com uma sessão real do RDR2. A 0A e a 0B continuam abertas, porque os valores ainda não foram comparados com os do AMD Adrenalin.
+**Situação:** etapa concluída em 25/12/2026. A 0C foi validada com uma sessão real do RDR2. A 0A e a 0B foram encerradas por decisão do autor, **sem a comparação com o AMD Adrenalin e sem o teste com PawnIO**, que passaram para a etapa 4.
 
 ## Sessão com o RDR2 (25/12/2026)
 
@@ -129,7 +129,7 @@ Não foram medidos: o custo do ETW e do DWM no kernel, os buffers da sessão ETW
 
 ## Pendências
 
-- Comparar FPS e sensores com o Adrenalin durante o RDR2 (fecha a 0A e parte da 0B).
+- Comparar FPS e sensores com o Adrenalin durante o RDR2 (etapa 4).
 - Conferir o limite de RAM com o app completo (bandeja, detecção, SQLite e relatório).
 - Investigar os intervalos sem quadros e tratar isso na captura (2A). Vale também ler a saída do PresentMon sem alocar uma string por quadro.
 - Comparar os sensores com e sem PawnIO, e testar um jogo elevado.
