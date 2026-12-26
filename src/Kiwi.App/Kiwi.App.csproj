@@ -35,7 +35,7 @@
 
   <!-- Downloaded by scripts/get-presentmon.ps1. Program.cs tells the user when it is missing. -->
   <ItemGroup Condition="Exists('../../tools/PresentMon.exe')">
-    <None Include="../../tools/PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tools/PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <!-- So that no other file of the app sees WinForms or Drawing names by accident. -->
