@@ -140,10 +140,10 @@ public class SuggestionTests
         Assert.Equal([SuggestionKind.GpuLimit], Kinds(recording));
     }
 
-    // 1% of 6000 frames are the 60 slowest.
+    // Three clean minutes, which the rule ignores, then 6000 frames: 1% of them are the 60 slowest.
     private static Recording WithHitches(int hitches, double ms)
     {
-        var recording = new Recording();
+        var recording = new Recording().Play(180, 100, Middle);
         for (var i = 0; i < hitches; i++) recording.Frames(1000, 10, Middle).Frames(8, ms); // One stutter each.
         return recording.Frames(6000 - (hitches * 1008), 10);
     }
@@ -156,7 +156,8 @@ public class SuggestionTests
         Assert.Equal(SuggestionKind.Stutter, suggestion.Kind);
         Assert.Equal("Travadinhas", suggestion.Title);
         Assert.Equal(
-            "Foram 3 travadinhas. O 1% low foi de 33,3 FPS, contra a média de 98,0 FPS.", suggestion.Evidence);
+            "Depois dos 3 primeiros minutos, foram 3 travadinhas. O 1% low foi de 33,3 FPS, contra a média de 98,0 FPS.",
+            suggestion.Evidence);
     }
 
     [Fact]
@@ -164,6 +165,32 @@ public class SuggestionTests
     {
         Assert.Empty(Kinds(WithHitches(2, 60)));
         Assert.Empty(Kinds(WithHitches(3, 25))); // 1% low of 62.5 FPS, average of 98.
+    }
+
+    [Fact]
+    public void Loading_at_the_start_is_not_a_reason_for_the_stutter_rule()
+    {
+        var recording = new Recording();
+        for (var i = 0; i < 10; i++) recording.Play(10, 100, Middle).Frame(500);
+        recording.Play(120, 100);
+
+        var analysis = new SessionAnalyzer().Analyze(recording.Build(), previous: null);
+
+        Assert.Equal(10, analysis.Summary.StutterCount);
+        Assert.True(analysis.Summary.OnePercentLowFps < analysis.Summary.AverageFps / 2);
+        Assert.Empty(analysis.Suggestions);
+    }
+
+    [Theory]
+    [InlineData(5000, false)] // 51 s after the mark.
+    [InlineData(6000, true)] // 61 s.
+    public void Stutter_needs_a_minute_after_the_start(int frames, bool fires)
+    {
+        var recording = new Recording().Play(180, 100, Middle);
+        for (var i = 0; i < 3; i++) recording.Frames(1000, 10).Frames(8, 60);
+        recording.Frames(frames - 3024, 10);
+
+        Assert.Equal(fires ? [SuggestionKind.Stutter] : [], Kinds(recording));
     }
 
     private static SensorReadings Gpu(float temperature, float clock, float load = 99) =>

@@ -9,11 +9,15 @@ internal record struct Window(int First, int Last, int Frames, double TimeMs)
     public readonly double Fps => Frames * 1000 / TimeMs;
 }
 
+/// <summary>The figures of the frames after <see cref="Thresholds.StartupSpan"/>.</summary>
+internal readonly record struct Gameplay(double TimeMs, double AverageFps, double OnePercentLowFps, int Stutters);
+
 /// <summary>What one pass over a session gives to the summary and to the rules.</summary>
 /// <param name="Counted">Per frame, whether it enters the statistics.</param>
 /// <param name="Active">Per sensor sample, whether it was taken in the foreground.</param>
 /// <param name="Windows">Per sensor sample.</param>
-internal sealed record Measurement(SessionSummary Summary, bool[] Counted, bool[] Active, Window[] Windows)
+internal sealed record Measurement(
+    SessionSummary Summary, Gameplay Gameplay, bool[] Counted, bool[] Active, Window[] Windows)
 {
     public static Measurement Of(SessionData session)
     {
@@ -26,6 +30,7 @@ internal sealed record Measurement(SessionSummary Summary, bool[] Counted, bool[
         var targetMs = 1000 / session.Info.TargetFps;
         var (count, totalMs, maxMs, belowMs) = (0, 0.0, 0.0, 0.0);
         var sample = 0;
+        var (firstLate, lateCount, lateMs, lateStutters) = (frames.Count, 0, 0.0, 0);
 
         for (var i = 0; i < frames.Count; i++)
         {
@@ -45,7 +50,15 @@ internal sealed record Measurement(SessionSummary Summary, bool[] Counted, bool[
             totalMs += ms;
             maxMs = Math.Max(maxMs, ms);
             if (ms > targetMs) belowMs += ms;
+            var before = stutters.Count;
             stutters.Add(frame.Time, ms);
+            if (frame.Time > Thresholds.StartupSpan)
+            {
+                firstLate = Math.Min(firstLate, i);
+                lateCount++;
+                lateMs += ms;
+                lateStutters += stutters.Count - before;
+            }
 
             while (sample < sensors.Count && sensors[sample].Time < frame.Time) sample++;
             // A sample that came late does not speak for frames long before it.
@@ -69,7 +82,7 @@ internal sealed record Measurement(SessionSummary Summary, bool[] Counted, bool[
             Focus.Total(session.FocusChanges, session.Duration),
             count,
             count == 0 ? 0 : count * 1000 / totalMs,
-            count == 0 ? 0 : OnePercentLow(frames, counted, count),
+            count == 0 ? 0 : OnePercentLow(frames, counted, 0, count),
             maxMs,
             stutters.Count,
             count == 0 ? 0 : belowMs * 100 / totalMs,
@@ -80,15 +93,20 @@ internal sealed record Measurement(SessionSummary Summary, bool[] Counted, bool[
             Stats(sensors, active, r => r.GpuTemperature),
             Stats(sensors, active, r => r.GpuClock));
 
-        return new Measurement(summary, counted, active, windows);
+        var gameplay = lateCount == 0
+            ? default
+            : new Gameplay(
+                lateMs, lateCount * 1000 / lateMs, OnePercentLow(frames, counted, firstLate, lateCount), lateStutters);
+
+        return new Measurement(summary, gameplay, counted, active, windows);
     }
 
     // A heap of only the slowest frames, instead of sorting a copy of millions.
-    private static double OnePercentLow(IReadOnlyList<Frame> frames, bool[] counted, int count)
+    private static double OnePercentLow(IReadOnlyList<Frame> frames, bool[] counted, int from, int count)
     {
         var size = Math.Max(1, count / 100);
         var slowest = new PriorityQueue<double, double>(size);
-        for (var i = 0; i < counted.Length; i++)
+        for (var i = from; i < counted.Length; i++)
         {
             if (!counted[i]) continue;
             var ms = frames[i].FrameTimeMs;

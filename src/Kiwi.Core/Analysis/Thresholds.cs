@@ -56,6 +56,12 @@ internal static class Thresholds
     public const double LowToAverageRatio = 0.5;
     public const int MinStutters = 3;
 
+    /// <summary>The rule ignores the start of the session, where loading screens would drive it.</summary>
+    public static readonly TimeSpan StartupSpan = TimeSpan.FromMinutes(3);
+
+    /// <summary>Counted frame time needed after the start for the rule to judge.</summary>
+    public const double MinTimeAfterStartupMs = 60_000;
+
     // Overheating: under load, the clock is lower when hot than when cooler.
 
     public const float LoadedGpuLoad = 90;

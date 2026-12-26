@@ -36,8 +36,8 @@ public class StatisticsTests
     }
 
     // The session includes the first stretch, so it differs from the 109.6 FPS of the main one (stage 0).
-    // The GPU is at its limit, but far above the target of 60: neither limit nor headroom. The stutter rule
-    // fires because of the first minute (loading), which holds 9 of 10 of the slowest 1% of frames.
+    // The GPU is at its limit, but far above the target of 60: neither limit nor headroom. The slowest
+    // frames of the whole session come from loading in the first minute, which the stutter rule leaves out.
     [Fact]
     public void Rdr2_is_plausible()
     {
@@ -49,7 +49,7 @@ public class StatisticsTests
         Assert.Equal(30.5, summary.OnePercentLowFps, 0.05);
         Assert.InRange(summary.StutterCount, 25, 50);
         Assert.InRange(summary.PercentBelowTarget, 0, 10);
-        Assert.Equal(SuggestionKind.Stutter, Assert.Single(analysis.Suggestions).Kind);
+        Assert.Empty(analysis.Suggestions);
     }
 
     [Fact]

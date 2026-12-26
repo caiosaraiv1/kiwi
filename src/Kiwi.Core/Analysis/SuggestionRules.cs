@@ -46,14 +46,17 @@ internal static class SuggestionRules
             suggestions.Insert(gpuLimit && cpu.Count > gpu.Count ? suggestions.Count - 1 : suggestions.Count, suggestion);
         }
 
-        if (summary.OnePercentLowFps < summary.AverageFps * Thresholds.LowToAverageRatio
-            && summary.StutterCount >= Thresholds.MinStutters)
+        var gameplay = measurement.Gameplay;
+        if (gameplay.TimeMs >= Thresholds.MinTimeAfterStartupMs
+            && gameplay.OnePercentLowFps < gameplay.AverageFps * Thresholds.LowToAverageRatio
+            && gameplay.Stutters >= Thresholds.MinStutters)
         {
             suggestions.Add(new Suggestion(
                 SuggestionKind.Stutter,
                 "Travadinhas",
-                $"Foram {Number(summary.StutterCount)} travadinhas. O 1% low foi de "
-                + $"{Decimal(summary.OnePercentLowFps)} FPS, contra a média de {Decimal(summary.AverageFps)} FPS.",
+                $"Depois dos {Number(Thresholds.StartupSpan.TotalMinutes)} primeiros minutos, foram "
+                + $"{Number(gameplay.Stutters)} travadinhas. O 1% low foi de {Decimal(gameplay.OnePercentLowFps)} FPS, "
+                + $"contra a média de {Decimal(gameplay.AverageFps)} FPS.",
                 "Limite o FPS e feche programas em segundo plano."));
         }
 
