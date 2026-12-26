@@ -1,0 +1,83 @@
+using Kiwi.Core.Models;
+using Microsoft.Data.Sqlite;
+
+namespace Kiwi.Storage.Tests;
+
+public sealed class SettingsAndFileTests : TempDatabase
+{
+    private static readonly Game Game = new(@"C:\Jogos\Ação\jogo.exe", "Ação");
+
+    [Fact]
+    public void Settings_are_saved_and_found_ignoring_case()
+    {
+        var chosen = new GameSettings(DetectionRule.Include, 143.9, OnlineEnabled: true);
+        var other = new Game(@"C:\JOGOS\AÇÃO\JOGO.EXE", "other");
+        using (var database = Open())
+        {
+            Assert.Equal(GameSettings.Default, database.Get(Game));
+            database.Save(Game, GameSettings.Default with { Rule = DetectionRule.Ignore });
+            database.Save(other, chosen);
+            Assert.Equal(chosen, database.Get(Game));
+        }
+
+        Assert.Equal(chosen, Open().Get(Game));
+    }
+
+    [Fact]
+    public void Reading_settings_does_not_allocate()
+    {
+        var database = Open();
+        database.Save(Game, GameSettings.Default with { TargetFps = 30 });
+        database.Get(Game);
+
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 1000; i++) database.Get(Game);
+
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+
+    [Fact]
+    public void Creates_the_folder()
+    {
+        var path = Path.Combine(Path.GetDirectoryName(DatabasePath)!, "new", "kiwi.db");
+
+        var database = Open(path);
+
+        Assert.Null(database.SetAsidePath);
+        Assert.True(File.Exists(path));
+    }
+
+    [Fact]
+    public void An_unreadable_file_is_set_aside_and_not_lost()
+    {
+        var garbage = new byte[10_000];
+        new Random(1).NextBytes(garbage);
+        File.WriteAllBytes(DatabasePath, garbage);
+
+        var database = Open();
+
+        Assert.NotNull(database.SetAsidePath);
+        Assert.Equal(garbage, File.ReadAllBytes(database.SetAsidePath));
+        database.Begin(Info());
+        Assert.Single(database.GetPending());
+    }
+
+    [Fact]
+    public void A_file_from_a_newer_version_is_left_alone()
+    {
+        Open().Dispose();
+        using (var connection = new SqliteConnection($"Data Source={DatabasePath};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "PRAGMA user_version = 99";
+            command.ExecuteNonQuery();
+        }
+
+        var before = File.ReadAllBytes(DatabasePath);
+
+        Assert.Throws<InvalidOperationException>(() => Open());
+
+        Assert.Equal(before, File.ReadAllBytes(DatabasePath));
+    }
+}
