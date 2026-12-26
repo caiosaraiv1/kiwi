@@ -21,6 +21,9 @@ public enum DetectionRule
     Ignore,
 }
 
+/// <summary>A game with its choices, as listed in the settings window.</summary>
+public sealed record SavedGame(Game Game, GameSettings Settings);
+
 /// <summary>What the user chose for one game. A game without choices uses <see cref="Default"/>.</summary>
 public sealed record GameSettings(DetectionRule Rule, double TargetFps, bool OnlineEnabled)
 {

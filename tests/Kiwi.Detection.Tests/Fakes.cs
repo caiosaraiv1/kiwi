@@ -66,6 +66,10 @@ internal sealed class FakeSettings : IGameSettingsStore
     public GameSettings Get(Game game) => _settings.GetValueOrDefault(game, GameSettings.Default);
 
     public void Save(Game game, GameSettings settings) => _settings[game] = settings;
+
+    public IReadOnlyList<SavedGame> GetAll() => [.. _settings.Select(pair => new SavedGame(pair.Key, pair.Value))];
+
+    public double DefaultTargetFps { get; set; } = GameSettings.Default.TargetFps;
 }
 
 internal sealed class FakeRegistry : IRegistry

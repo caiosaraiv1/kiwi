@@ -2,7 +2,7 @@
 
 Monitor leve que roda em segundo plano durante o jogo, coleta métricas e gera um relatório da sessão com sugestões de melhoria.
 
-Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md). Etapa 1 concluída: contratos congelados em `src/Kiwi.Core`.
+Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e consumo validado com o RDR2. A 0A e a 0B foram encerradas sem a comparação com o AMD Adrenalin, que passou para a etapa 4. Resultados em [etapa-0.md](etapa-0.md). Etapas 1, 2 e 3 concluídas: o app está montado e falta a validação com jogos reais (etapa 4).
 
 ## 1. Decisões
 
@@ -117,9 +117,11 @@ Nenhuma depende da outra; todas usam os contratos e os dados de teste da etapa 1
 - [x] **2F, relatório (`Kiwi.Report`):** modelo HTML, redução de pontos, gráficos. Usa um resumo de exemplo, sem esperar a 2E.
 
 ### Etapa 3: integração (sequencial)
-- [ ] Ciclo completo no `Kiwi.App`: detectar, coletar, encerrar, analisar, gerar e notificar.
-- [ ] Bandeja: estado atual, monitorar o app atual, ignorar jogo, abrir último relatório, sair.
-- [ ] Configuração por jogo: meta de FPS e ativação de jogos online.
+Decisões e consumo em [etapa-3.md](etapa-3.md).
+
+- [x] Ciclo completo no `Kiwi.App`: detectar, coletar, encerrar, analisar, gerar e notificar.
+- [x] Bandeja: estado atual, monitorar o app atual, ignorar jogo, abrir último relatório, sair.
+- [x] Configuração por jogo: meta de FPS e ativação de jogos online.
 
 ### Etapa 4: validação
 Podem ser feitas em qualquer ordem, mas uma de cada vez, porque compartilham o mesmo PC e afetariam as medições.
@@ -144,7 +146,7 @@ Limiares são ponto de partida, a calibrar com sessões reais.
 O uso total da CPU engana: um jogo pode estar limitado por um único núcleo com a CPU em 30%. Por isso a regra olha para a GPU.
 
 ## 5. Riscos em aberto
-- Consumo medido só nos protótipos (pico de 21,9 MB com o RDR2). Falta medir o app completo.
+- O app completo ficou em até 24,5 MB com uma janela de teste. Falta medir com um jogo real em sessão longa.
 - A 9060 XT é lida pelo LibreHardwareMonitor, mas os valores ainda não foram comparados com os do Adrenalin.
 - O PresentMon já ficou até 29 s sem entregar quadros em testes com uma janela simples, por causa desconhecida. Não se repetiu na sessão do RDR2.
 - Não encontramos posição oficial da Blizzard sobre ferramentas assim no Overwatch. Há relato de que o FACEIT bloqueia o PawnIO.

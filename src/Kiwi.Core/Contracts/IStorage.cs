@@ -46,8 +46,16 @@ public interface ISessionStore : IDisposable
 /// <summary>User choices per game. Safe to call from several threads.</summary>
 public interface IGameSettingsStore
 {
-    /// <summary>Returns <see cref="GameSettings.Default"/> for a game without choices.</summary>
+    /// <summary>
+    /// A game that was never saved gets <see cref="GameSettings.Default"/> with <see cref="DefaultTargetFps"/>.
+    /// </summary>
     GameSettings Get(Game game);
+
+    /// <summary>Every game ever saved, by name.</summary>
+    IReadOnlyList<SavedGame> GetAll();
+
+    /// <summary>Target of the games not saved yet. Persisted.</summary>
+    double DefaultTargetFps { get; set; }
 
     void Save(Game game, GameSettings settings);
 }

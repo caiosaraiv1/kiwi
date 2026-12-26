@@ -8,3 +8,5 @@ tools/
 artifacts/
 .claude/worktrees/
 .claude/settings.local.json
+# Saída do dotnet publish sugerida no README
+publicado/

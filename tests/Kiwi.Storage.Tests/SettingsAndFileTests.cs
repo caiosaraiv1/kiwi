@@ -24,6 +24,38 @@ public sealed class SettingsAndFileTests : TempDatabase
     }
 
     [Fact]
+    public void Saved_games_are_listed_by_name()
+    {
+        var zelda = new Game(@"C:\a.exe", "Zelda");
+        var ascii = new Game(@"C:\b.exe", "abzu");
+        using (var database = Open())
+        {
+            Assert.Empty(database.GetAll());
+            database.Save(zelda, GameSettings.Default);
+            database.Save(ascii, GameSettings.Default with { TargetFps = 90 });
+        }
+
+        var games = Open().GetAll();
+        Assert.Equal(["abzu", "Zelda"], games.Select(saved => saved.Game.Name));
+        Assert.Equal(90, games[0].Settings.TargetFps);
+    }
+
+    [Fact]
+    public void The_default_target_is_kept_and_only_changes_games_not_saved()
+    {
+        using (var database = Open())
+        {
+            database.Save(Game, GameSettings.Default);
+            database.DefaultTargetFps = 120;
+        }
+
+        var reopened = Open();
+        Assert.Equal(120, reopened.DefaultTargetFps);
+        Assert.Equal(60, reopened.Get(Game).TargetFps);
+        Assert.Equal(GameSettings.Default with { TargetFps = 120 }, reopened.Get(new Game(@"C:\new.exe", "new")));
+    }
+
+    [Fact]
     public void Reading_settings_does_not_allocate()
     {
         var database = Open();

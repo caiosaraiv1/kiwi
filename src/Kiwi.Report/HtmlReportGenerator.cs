@@ -116,8 +116,10 @@ public sealed class HtmlReportGenerator : IReportGenerator
     private static void WriteSlice(
         StringBuilder html, SessionData session, SessionAnalysis analysis, ActiveTimeline timeline)
     {
+        // A turn of a few seconds says nothing, and its minutes would all read 0.
+        if (!Narrative.HasEnoughFrames(analysis.Summary)) return;
+
         var rays = Downsampling.Fps(session.Frames, timeline, KiwiArt.Rays);
-        if (rays.All(r => r.Frames == 0)) return;
 
         var stutters = analysis.Stutters.Select(time => timeline.ActiveAt(time) / timeline.Total).ToList();
         var slice = KiwiArt.Slice(rays, stutters, timeline.Total, out var oneSeedPerStutter);

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Kiwi.App/Kiwi.App.csproj" />
+    <ProjectReference Include="../Kiwi.TestData/Kiwi.TestData.csproj" />
+  </ItemGroup>
+
+</Project>
