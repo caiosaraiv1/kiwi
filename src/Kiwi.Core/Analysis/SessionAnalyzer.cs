@@ -11,7 +11,9 @@ public sealed class SessionAnalyzer : ISessionAnalyzer
         return new SessionAnalysis(
             measurement.Summary,
             Compare(measurement.Summary, previous),
-            SuggestionRules.Apply(session, measurement));
+            SuggestionRules.Apply(session, measurement),
+            measurement.Stutters,
+            WorstStretchFinder.Find(session, measurement));
     }
 
     private static SummaryComparison? Compare(SessionSummary current, SessionSummary? previous) =>

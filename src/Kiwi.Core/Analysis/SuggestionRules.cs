@@ -130,7 +130,7 @@ internal static class SuggestionRules
     }
 
     /// <summary>A limiter or V-Sync holds the frame times steady next to a usual cap.</summary>
-    private static bool IsCapped(IReadOnlyList<Frame> frames, bool[] counted, Window window)
+    public static bool IsCapped(IReadOnlyList<Frame> frames, bool[] counted, Window window)
     {
         var fps = window.Fps;
         if (!Thresholds.FpsCaps.Any(cap => Math.Abs(fps - cap) <= cap * Thresholds.CapTolerance)) return false;

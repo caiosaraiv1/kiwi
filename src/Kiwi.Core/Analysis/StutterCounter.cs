@@ -15,7 +15,11 @@ internal sealed class StutterCounter
     private int _oldest;
     private TimeSpan _spanEnd;
 
-    public int Count { get; private set; }
+    private readonly List<TimeSpan> _starts = [];
+
+    public int Count => _starts.Count;
+
+    public IReadOnlyList<TimeSpan> Starts => _starts;
 
     public void Add(TimeSpan time, double frameTimeMs)
     {
@@ -25,7 +29,8 @@ internal sealed class StutterCounter
             if (frameTimeMs >= median * Thresholds.StutterFactor
                 && frameTimeMs >= median + Thresholds.StutterMinExtraMs)
             {
-                if (time - TimeSpan.FromMilliseconds(frameTimeMs) >= _spanEnd) Count++;
+                var start = time - TimeSpan.FromMilliseconds(frameTimeMs);
+                if (start >= _spanEnd) _starts.Add(start);
                 _spanEnd = time + TimeSpan.FromMilliseconds(Thresholds.StutterSpanMs);
             }
         }

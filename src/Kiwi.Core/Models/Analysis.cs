@@ -55,7 +55,26 @@ public enum SuggestionKind
 /// <param name="Evidence">The measured data that triggered the rule. Never empty.</param>
 public sealed record Suggestion(SuggestionKind Kind, string Title, string Evidence, string Advice);
 
+/// <summary>
+/// The continuous part of the session that fell the most below the target. Loading at the start is left out.
+/// </summary>
+/// <param name="Start">Session time, like <paramref name="End"/>. May span time in the background.</param>
+/// <param name="ActiveTime">Active time within it.</param>
+/// <param name="PercentOfSlowTime">Of the time of the whole session in frames slower than the target, the share (0 to 100) in here.</param>
+/// <param name="Cause"><see cref="SuggestionKind.GpuLimit"/>, <see cref="SuggestionKind.PossibleCpuLimit"/> or null if not clear.</param>
+public sealed record WorstStretch(
+    TimeSpan Start,
+    TimeSpan End,
+    TimeSpan ActiveTime,
+    double AverageFps,
+    double PercentOfSlowTime,
+    SuggestionKind? Cause);
+
+/// <param name="Stutters">When each stutter of the summary's count began, in session time.</param>
+/// <param name="Worst">Null if the session had no lasting drop below the target.</param>
 public sealed record SessionAnalysis(
     SessionSummary Summary,
     SummaryComparison? Comparison,
-    IReadOnlyList<Suggestion> Suggestions);
+    IReadOnlyList<Suggestion> Suggestions,
+    IReadOnlyList<TimeSpan> Stutters,
+    WorstStretch? Worst);
