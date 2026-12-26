@@ -62,7 +62,7 @@ Máquina: Windows 11, 16 threads. Uma execução de 10,5 min por configuração,
 
 Conta como crescimento uma inclinação acima de 5 MB/h que some mais de 1 MB na janela medida.
 
-**Leitura:** com a configuração ajustada, a CPU e a memória ficam dentro dos limites pelo working set privado (o número que o Gerenciador de Tarefas mostra) e pelos bytes privados. A **soma dos working sets fica fora** (cerca de 64 MB). Essa soma conta mais de uma vez as páginas de DLLs compartilhadas entre os processos, mas parte delas é memória que o Kiwi de fato ocupa. O `design.md` diz "50 MB somando todos os processos" sem dizer qual métrica: **é preciso decidir**. A recomendação é o working set privado.
+**Leitura:** com a configuração ajustada, a CPU e a memória ficam dentro dos limites pelo working set privado (o número que o Gerenciador de Tarefas mostra) e pelos bytes privados. A **soma dos working sets fica fora** (cerca de 64 MB). Essa soma conta mais de uma vez as páginas de DLLs compartilhadas entre os processos, mas parte delas é memória que o Kiwi de fato ocupa. **Decisão (25/12/2026):** o limite de 50 MB vale para o working set privado, então a configuração ajustada está dentro. O working set total fica só como referência.
 
 ### Configuração ajustada
 
@@ -85,7 +85,7 @@ Experimentos curtos (3 min, média do host após 1 min, por variável de ambient
 
 ### Native AOT (só um teste, não adotado)
 
-Publicou e rodou, lendo os mesmos sensores (uso e GPU, sem PawnIO), com 20 avisos de trim/AOT: LibreHardwareMonitor (`OpCode`, `Controller`, `PowerMonitor`, `NvApi`), System.Management (WMI, com COM sem suporte em AOT) e HidSharp. Em 2,5 min: working set do host 27,98 / 32,79 MB, total 47,79 / 53,73 MB; WS privado total 19,68 / 24,80 MB; bytes privados total 23,10 / 28,18 MB; CPU 0,074%. O ajuste de gen0 **não** se aplicou (nenhuma coleta), então esses números não são de regime estável. É a opção a investigar se o limite for pelo working set.
+Publicou e rodou, lendo os mesmos sensores (uso e GPU, sem PawnIO), com 20 avisos de trim/AOT: LibreHardwareMonitor (`OpCode`, `Controller`, `PowerMonitor`, `NvApi`), System.Management (WMI, com COM sem suporte em AOT) e HidSharp. Em 2,5 min: working set do host 27,98 / 32,79 MB, total 47,79 / 53,73 MB; WS privado total 19,68 / 24,80 MB; bytes privados total 23,10 / 28,18 MB; CPU 0,074%. O ajuste de gen0 **não** se aplicou (nenhuma coleta), então esses números não são de regime estável. Com o limite medido pelo working set privado, não é necessário.
 
 ## Achados
 
@@ -104,7 +104,7 @@ Não foram medidos: o custo do ETW e do DWM no kernel, os buffers da sessão ETW
 ## Pendências
 
 - Rodar com o RDR2 (0A, 0B e 0C) e comparar com o Adrenalin.
-- Decidir a métrica do limite de RAM.
+- Conferir o limite de RAM com o app completo (bandeja, detecção, SQLite e relatório).
 - Investigar os intervalos sem quadros e tratar isso na captura (2A). Vale também ler a saída do PresentMon sem alocar uma string por quadro.
 - Comparar os sensores com e sem PawnIO, e testar um jogo elevado.
 - Sessão longa (1 hora, etapa 4).
