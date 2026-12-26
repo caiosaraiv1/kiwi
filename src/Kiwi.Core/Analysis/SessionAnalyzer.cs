@@ -8,12 +8,13 @@ public sealed class SessionAnalyzer : ISessionAnalyzer
     public SessionAnalysis Analyze(SessionData session, SessionSummary? previous)
     {
         var measurement = Measurement.Of(session);
+        var worst = WorstStretchFinder.Find(session, measurement);
         return new SessionAnalysis(
             measurement.Summary,
             Compare(measurement.Summary, previous),
-            SuggestionRules.Apply(session, measurement),
+            SuggestionRules.Apply(session, measurement, worst?.Cause),
             measurement.Stutters,
-            WorstStretchFinder.Find(session, measurement));
+            worst);
     }
 
     private static SummaryComparison? Compare(SessionSummary current, SessionSummary? previous) =>

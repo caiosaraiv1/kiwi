@@ -7,7 +7,12 @@ namespace Kiwi.Core.Analysis;
 internal static class SuggestionRules
 {
     /// <summary>Most relevant first.</summary>
-    public static IReadOnlyList<Suggestion> Apply(SessionData session, Measurement measurement)
+    /// <param name="worstCause">
+    /// Cause of the worst stretch. The report opens with it, so it gets its advice even in a session so
+    /// long that the stretch is a small share of it.
+    /// </param>
+    public static IReadOnlyList<Suggestion> Apply(
+        SessionData session, Measurement measurement, SuggestionKind? worstCause)
     {
         var suggestions = new List<Suggestion>();
         var overheating = Overheating(session, measurement);
@@ -19,8 +24,10 @@ internal static class SuggestionRules
         var target = session.Info.TargetFps;
         var (samples, gpu, cpu, headroom) = CompareWithFps(session, measurement);
         var enough = samples >= Thresholds.MinSamples;
-        var gpuLimit = enough && gpu.Count >= samples * Thresholds.LimitShare;
-        var cpuLimit = enough && cpu.Count >= samples * Thresholds.LimitShare;
+        var gpuLimit = enough && (gpu.Count >= samples * Thresholds.LimitShare
+            || (worstCause == SuggestionKind.GpuLimit && gpu.Count > 0));
+        var cpuLimit = enough && (cpu.Count >= samples * Thresholds.LimitShare
+            || (worstCause == SuggestionKind.PossibleCpuLimit && cpu.Count > 0));
 
         if (gpuLimit)
         {
