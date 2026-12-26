@@ -4,4 +4,10 @@
     <ProjectReference Include="../Kiwi.Core/Kiwi.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- uPlot 1.6.32 and Inter Tight (Latin subset, from @fontsource/inter-tight 6.0.0), with their licenses. -->
+    <EmbeddedResource Include="Assets/*" LogicalName="%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="Kiwi.Report.Tests" />
+  </ItemGroup>
+
 </Project>
