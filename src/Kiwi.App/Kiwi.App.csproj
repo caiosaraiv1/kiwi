@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>Kiwi</AssemblyName>
+    <!-- Measured in stage 0 (docs/etapa-0.md): keeps memory low and flat during a session.
+         The gen0 budget has no MSBuild property, so it is in runtimeconfig.template.json. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Kiwi.Core/Kiwi.Core.csproj" />
+    <ProjectReference Include="../Kiwi.Capture/Kiwi.Capture.csproj" />
+    <ProjectReference Include="../Kiwi.Sensors/Kiwi.Sensors.csproj" />
+    <ProjectReference Include="../Kiwi.Detection/Kiwi.Detection.csproj" />
+    <ProjectReference Include="../Kiwi.Storage/Kiwi.Storage.csproj" />
+    <ProjectReference Include="../Kiwi.Report/Kiwi.Report.csproj" />
+  </ItemGroup>
+
+</Project>

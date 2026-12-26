@@ -1,0 +1,44 @@
+namespace Kiwi.Core.Models;
+
+// Every Time below is the offset from the start of the session, as given by SessionClock.
+
+/// <summary>One frame presented by the game.</summary>
+/// <param name="Time">When the frame was presented.</param>
+/// <param name="FrameTimeMs">
+/// Time since the previous frame of the same swap chain, always positive. The pause while a game replaces
+/// its swap chain is therefore not a slow frame.
+/// </param>
+/// <param name="AfterGap">
+/// The capture lost the frames right before this one, so <paramref name="FrameTimeMs"/> spans the hole
+/// and says nothing about the game. Statistics must leave it out; a real stutter is never marked.
+/// </param>
+public readonly record struct Frame(TimeSpan Time, double FrameTimeMs, bool AfterGap = false);
+
+/// <summary>One reading: loads in %, temperatures in °C, clocks in MHz. Null means unavailable, never 0.</summary>
+public sealed record SensorReadings(
+    float? CpuLoad = null,
+    float? CpuTemperature = null,
+    float? CpuClock = null,
+    float? GpuLoad = null,
+    float? GpuTemperature = null,
+    float? GpuClock = null);
+
+public readonly record struct SensorSample(TimeSpan Time, SensorReadings Readings);
+
+/// <summary>The game went to the foreground or left it.</summary>
+public readonly record struct FocusChange(TimeSpan Time, bool IsForeground);
+
+/// <summary>What is known when a session starts.</summary>
+/// <param name="TargetFps">Target in force at the time, so that old sessions keep their own.</param>
+/// <param name="SafeMode">Online game: the CPU driver was not consulted.</param>
+public sealed record SessionInfo(Guid Id, Game Game, DateTimeOffset StartedAt, double TargetFps, bool SafeMode);
+
+/// <summary>Everything recorded in a session. Lists are ordered by time.</summary>
+/// <param name="Duration">Total time, foreground or not.</param>
+/// <param name="FocusChanges">The game counts as in the background until the first change.</param>
+public sealed record SessionData(
+    SessionInfo Info,
+    TimeSpan Duration,
+    IReadOnlyList<Frame> Frames,
+    IReadOnlyList<SensorSample> Sensors,
+    IReadOnlyList<FocusChange> FocusChanges);

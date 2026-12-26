@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Kiwi.Core/Kiwi.Core.csproj" />
+  </ItemGroup>
+
+</Project>
