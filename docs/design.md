@@ -20,7 +20,7 @@ Status: design aprovado em 25/12/2026. Nenhum código escrito ainda.
 - **Armazenamento:** SQLite.
 
 ### Limites de consumo
-- Até 50 MB de RAM, somando todos os processos (inclusive o PresentMon).
+- Até 50 MB de RAM, somando todos os processos (inclusive o PresentMon). A medida é o working set privado, o que o Gerenciador de Tarefas mostra por padrão.
 - Menos de 1% de CPU durante o jogo.
 - Nenhuma janela aberta, só o ícone na bandeja.
 
