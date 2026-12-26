@@ -9,7 +9,7 @@ Monitor leve de desempenho para jogos no Windows. Ele fica na bandeja, percebe q
 
 *Relatório gerado a partir de uma sessão de exemplo.*
 
-> **Em desenvolvimento.** O Kiwi foi feito e testado em um único computador (Ryzen 7 5700X, Radeon RX 9060 XT). Outras peças ainda não foram testadas.
+> **Em desenvolvimento.** O Kiwi foi feito e testado em um único computador (Ryzen 7 5700X, Radeon RX 9060 XT). O app completo ainda não passou por uma sessão longa com jogo real, e outras peças não foram testadas.
 
 ## O que ele faz
 
@@ -17,7 +17,7 @@ Monitor leve de desempenho para jogos no Windows. Ele fica na bandeja, percebe q
 - **Aponta a causa.** Mostra o pior trecho da sessão e indica se a placa de vídeo ou, possivelmente, o processador segurou o jogo. Quando os dados não permitem concluir, ele diz isso.
 - **Compara.** Cada sessão é comparada com a anterior do mesmo jogo.
 - **Guarda tudo no seu computador.** O relatório é um arquivo HTML que funciona sem internet.
-- **Pesa pouco.** A meta é ficar abaixo de 50 MB de memória e 1% de processador durante o jogo.
+- **Pesa pouco.** O limite é 50 MB de memória e 1% de processador durante o jogo. Num teste de 5 minutos com o app completo, usou até 24,5 MB e cerca de 0,1%.
 
 ## Instalação
 
@@ -77,7 +77,7 @@ Para rodar os testes:
 dotnet test Kiwi.slnx -c Release
 ```
 
-Documentação: [design e plano](docs/design.md), [medições dos protótipos](docs/etapa-0.md) e [decisões de cada parte](docs/etapa-2.md).
+Documentação: [design e plano](docs/design.md), [medições dos protótipos](docs/etapa-0.md), [decisões de cada parte](docs/etapa-2.md) e [app montado](docs/etapa-3.md).
 
 ## Créditos
 
