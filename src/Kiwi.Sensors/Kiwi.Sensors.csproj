@@ -3,10 +3,20 @@
   <PropertyGroup>
     <!-- Uses Windows APIs. -->
     <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Required by the LibraryImport source generator. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="../Kiwi.Core/Kiwi.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kiwi.Sensors.Tests" />
   </ItemGroup>
 
 </Project>
