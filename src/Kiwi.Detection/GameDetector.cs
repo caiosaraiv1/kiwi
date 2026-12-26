@@ -61,4 +61,6 @@ public sealed class GameDetector : IGameDetector
     }
 
     public Game? GetForegroundApp() => _watcher.GetForegroundApp();
+
+    public bool IsOnline(Game game) => OnlineGames.Contains(game.ExecutablePath);
 }

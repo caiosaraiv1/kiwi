@@ -23,7 +23,9 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
         "id, game_path, game_name, started_at, offset_minutes, target_fps, safe_mode, has_hardware, cpu, gpu";
 
     private readonly Lock _lock = new();
-    private readonly ConcurrentDictionary<string, GameSettings> _settings = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, SavedGame> _settings = new(StringComparer.OrdinalIgnoreCase);
+    // Replaced as a whole, so that Get allocates nothing.
+    private volatile GameSettings _default = GameSettings.Default;
     private readonly SqliteConnection _connection;
     private bool _disposed;
 
@@ -228,7 +230,26 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
     }
 
     public GameSettings Get(Game game) =>
-        _settings.TryGetValue(game.ExecutablePath, out var settings) ? settings : GameSettings.Default;
+        _settings.TryGetValue(game.ExecutablePath, out var saved) ? saved.Settings : _default;
+
+    public IReadOnlyList<SavedGame> GetAll() =>
+        [.. _settings.Values.OrderBy(saved => saved.Game.Name, StringComparer.OrdinalIgnoreCase)];
+
+    public double DefaultTargetFps
+    {
+        get => _default.TargetFps;
+        set
+        {
+            lock (_lock)
+            {
+                using var command = Command(
+                    "INSERT OR REPLACE INTO preferences (name, value) VALUES ('default_target_fps', $value)",
+                    ("$value", value));
+                command.ExecuteNonQuery();
+                _default = GameSettings.Default with { TargetFps = value };
+            }
+        }
+    }
 
     public void Save(Game game, GameSettings settings)
     {
@@ -236,16 +257,17 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
         {
             using var command = Command(
                 """
-                INSERT OR REPLACE INTO settings (game_key, game_path, rule, target_fps, online_enabled)
-                VALUES ($key, $path, $rule, $target, $online)
+                INSERT OR REPLACE INTO settings (game_key, game_path, game_name, rule, target_fps, online_enabled)
+                VALUES ($key, $path, $name, $rule, $target, $online)
                 """,
                 ("$key", Key(game)),
                 ("$path", game.ExecutablePath),
+                ("$name", game.Name),
                 ("$rule", (int)settings.Rule),
                 ("$target", settings.TargetFps),
                 ("$online", settings.OnlineEnabled));
             command.ExecuteNonQuery();
-            _settings[game.ExecutablePath] = settings;
+            _settings[game.ExecutablePath] = new SavedGame(game, settings);
         }
     }
 
@@ -333,9 +355,11 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
             CREATE TABLE settings (
                 game_key TEXT PRIMARY KEY,
                 game_path TEXT NOT NULL,
+                game_name TEXT NOT NULL,
                 rule INTEGER NOT NULL,
                 target_fps REAL NOT NULL,
                 online_enabled INTEGER NOT NULL);
+            CREATE TABLE preferences (name TEXT PRIMARY KEY, value REAL NOT NULL);
             PRAGMA user_version = {SchemaVersion};
             """;
         command.ExecuteNonQuery();
@@ -346,13 +370,18 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
     {
         _settings.Clear();
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT game_path, rule, target_fps, online_enabled FROM settings";
+        command.CommandText = "SELECT game_path, game_name, rule, target_fps, online_enabled FROM settings";
         using var reader = command.ExecuteReader();
         while (reader.Read())
         {
-            _settings[reader.GetString(0)] = new GameSettings(
-                (DetectionRule)reader.GetInt32(1), reader.GetDouble(2), reader.GetBoolean(3));
+            var game = new Game(reader.GetString(0), reader.GetString(1));
+            _settings[game.ExecutablePath] = new SavedGame(game, new GameSettings(
+                (DetectionRule)reader.GetInt32(2), reader.GetDouble(3), reader.GetBoolean(4)));
         }
+
+        using var preferences = connection.CreateCommand();
+        preferences.CommandText = "SELECT value FROM preferences WHERE name = 'default_target_fps'";
+        if (preferences.ExecuteScalar() is double target) _default = GameSettings.Default with { TargetFps = target };
     }
 
     private static string SetAside(string path)

@@ -9,6 +9,7 @@
     <Project Path="src/Kiwi.Storage/Kiwi.Storage.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Kiwi.App.Tests/Kiwi.App.Tests.csproj" />
     <Project Path="tests/Kiwi.Capture.Tests/Kiwi.Capture.Tests.csproj" />
     <Project Path="tests/Kiwi.Core.Tests/Kiwi.Core.Tests.csproj" />
     <Project Path="tests/Kiwi.Detection.Tests/Kiwi.Detection.Tests.csproj" />

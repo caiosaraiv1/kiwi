@@ -16,6 +16,9 @@ public interface IGameDetector
 
     /// <summary>The app in the foreground, game or not, or null if it cannot be identified. For "monitor the current app".</summary>
     Game? GetForegroundApp();
+
+    /// <summary>Whether this is a known online game, running or not.</summary>
+    bool IsOnline(Game game);
 }
 
 public abstract record GameEvent(RunningGame Game);
