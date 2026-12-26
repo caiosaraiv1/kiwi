@@ -21,7 +21,16 @@ Monitor leve de desempenho para jogos no Windows. Ele fica na bandeja, percebe q
 
 ## Instalação
 
-Ainda não há versão pronta para baixar. É preciso compilar, com o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) no Windows 11:
+1. Baixe o `.zip` na [página de versões](https://github.com/caiosaraiv1/kiwi/releases) e extraia tudo em uma pasta.
+2. Abra o `Kiwi.exe` e aceite a permissão de administrador, necessária para medir jogos que também rodam como administrador.
+
+Não é preciso instalar mais nada. O Kiwi funciona no Windows 11.
+
+O programa não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o computador". Para abrir mesmo assim, clique em **Mais informações** e em **Executar assim mesmo**.
+
+### Compilar o código
+
+Com o [SDK do .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0):
 
 ```powershell
 git clone https://github.com/caiosaraiv1/kiwi.git
@@ -32,8 +41,6 @@ dotnet publish src/Kiwi.App -c Release -r win-x64 --no-self-contained -o publica
 ```
 
 O script baixa o PresentMon, da Intel, e confere se o arquivo é o original (SHA-256).
-
-O Windows pede permissão de administrador ao abrir, necessária para medir jogos que também rodam como administrador.
 
 ## Uso
 

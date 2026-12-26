@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>Kiwi</AssemblyName>
+    <!-- scripts/build-release.ps1 names the release after it. -->
+    <Version>0.9.0</Version>
     <!-- Without it, the native libraries of every other system come along. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>
@@ -33,7 +35,7 @@
 
   <!-- Downloaded by scripts/get-presentmon.ps1. Program.cs tells the user when it is missing. -->
   <ItemGroup Condition="Exists('../../tools/PresentMon.exe')">
-    <None Include="../../tools/PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../tools/PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 
   <!-- So that no other file of the app sees WinForms or Drawing names by accident. -->

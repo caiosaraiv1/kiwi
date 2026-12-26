@@ -16,7 +16,7 @@ internal static class Program
     private static void Main()
     {
         // Also protects the data: a second Kiwi would take the session being recorded for an interrupted one.
-        using var mutex = new Mutex(true, @"Local\Kiwi", out var first);
+        using var mutex = new Mutex(true, AppPaths.InstanceName, out var first);
         if (!first)
         {
             if (!TrayApp.ShowSettingsOfRunningInstance())
