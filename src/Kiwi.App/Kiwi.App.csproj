@@ -4,6 +4,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <AssemblyName>Kiwi</AssemblyName>
+    <!-- scripts/build-release.ps1 names the release after it. -->
+    <Version>0.9.0</Version>
     <!-- Without it, the native libraries of every other system come along. -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>false</SelfContained>

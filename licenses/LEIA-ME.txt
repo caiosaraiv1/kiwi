@@ -1,0 +1,23 @@
+Licenças dos componentes distribuídos com o Kiwi
+================================================
+
+O Kiwi usa a licença MIT (LICENSE.txt, na pasta acima). Ele inclui, sem modificações, os componentes abaixo.
+
+Componente                          Licença      Código-fonte
+----------------------------------  -----------  ----------------------------------------------------------
+PresentMon 2.6.1                    MIT          https://github.com/GameTechDev/PresentMon
+LibreHardwareMonitorLib 0.9.6       MPL-2.0      https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+BlackSharp.Core 1.0.7               MPL-2.0      https://github.com/Blacktempel/BlackSharp
+DiskInfoToolkit 1.1.2               MPL-2.0      https://github.com/Blacktempel/DiskInfoToolkit
+RAMSPDToolkit-NDD 1.4.2             MPL-2.0      https://github.com/Blacktempel/RAMSPDToolkit
+HidSharp 2.6.4                      Apache-2.0   https://software.seekye.com/hidsharp
+SQLitePCLRaw 2.1.14                 Apache-2.0   https://github.com/ericsink/SQLitePCL.raw
+SQLite                              Domínio público  https://sqlite.org
+uPlot 1.6.32                        MIT          https://github.com/leeoniya/uPlot
+Inter Tight                         OFL-1.1      https://github.com/rsms/inter-tight
+.NET, Microsoft.Data.Sqlite,
+Mono.Posix.NETStandard              MIT          https://github.com/dotnet
+
+HidSharp: Copyright 2010-2025 James F. Bellinger.
+SQLitePCLRaw: Copyright 2014-2024 SourceGear, LLC.
+BlackSharp.Core, DiskInfoToolkit, RAMSPDToolkit: Florian K.
