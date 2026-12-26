@@ -6,6 +6,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Kiwi.Capture.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Kiwi.Core/Kiwi.Core.csproj" />
   </ItemGroup>
 
