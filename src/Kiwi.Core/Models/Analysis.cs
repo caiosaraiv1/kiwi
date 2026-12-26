@@ -6,6 +6,8 @@ public sealed record SensorStats(double Average, double Maximum);
 /// <summary>
 /// Numbers kept forever, even after the raw frames are deleted. Statistics cover only the active
 /// time (game in the foreground) and leave out frames marked <see cref="Frame.AfterGap"/>.
+/// A frame is active only if its whole interval, from Time - FrameTimeMs to Time, is in the foreground:
+/// the first frame after an alt-tab can span minutes in which the game was minimized.
 /// A sensor without readings is null.
 /// </summary>
 /// <param name="FrameCount">Frames used in the statistics. When 0, the FPS figures are 0 too.</param>
@@ -29,7 +31,10 @@ public sealed record SessionSummary(
     SensorStats? GpuTemperature,
     SensorStats? GpuClock);
 
-/// <summary>Change since the previous session of the same game. Positive means the value went up.</summary>
+/// <summary>
+/// Change since the previous session of the same game. Positive means the value went up. There is no
+/// comparison if either summary has no frames.
+/// </summary>
 public sealed record SummaryComparison(
     SessionSummary Previous,
     double AverageFpsChange,

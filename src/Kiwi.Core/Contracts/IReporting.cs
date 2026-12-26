@@ -4,6 +4,7 @@ namespace Kiwi.Core.Contracts;
 
 public interface ISessionAnalyzer
 {
+    /// <summary>A session without usable frames gets no suggestion that depends on FPS.</summary>
     /// <param name="previous">Summary of the previous session of the same game, or null if this is the first.</param>
     SessionAnalysis Analyze(SessionData session, SessionSummary? previous);
 }

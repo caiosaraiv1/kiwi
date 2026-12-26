@@ -10,7 +10,7 @@ public sealed record Game(string ExecutablePath, string Name)
     public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(ExecutablePath);
 }
 
-/// <param name="IsOnline">Known online game: measured only if the user enabled it, and always in safe mode.</param>
+/// <param name="IsOnline">Known online game. The app measures it only if the user enabled it, and always in safe mode.</param>
 public sealed record RunningGame(Game Game, int ProcessId, bool IsOnline);
 
 public enum DetectionRule
