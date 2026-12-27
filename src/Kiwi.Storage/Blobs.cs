@@ -9,7 +9,10 @@ namespace Kiwi.Storage;
 /// </summary>
 internal static class Blobs
 {
-    private const byte Version = 1;
+    // Version 2 added memory: two more values in a sensor sample, one more at the end of a summary.
+    // A sample of version 1 reads as one of version 2 without them.
+    private const byte Version = 2;
+    private const int SensorValues = 8;
 
     // PresentMon writes milliseconds with four decimals. A frame time that survives the trip through an
     // integer of that precision takes 2 or 3 bytes instead of 8; any other is kept as the raw double.
@@ -69,15 +72,16 @@ internal static class Blobs
 
     public static byte[] EncodeSensors(ReadOnlySpan<SensorSample> samples)
     {
-        var writer = new Writer(samples.Length, maxRecordSize: 35);
+        var writer = new Writer(samples.Length, maxRecordSize: 43);
         long time = 0;
-        Span<float?> values = stackalloc float?[6];
+        Span<float?> values = stackalloc float?[SensorValues];
         foreach (var (at, readings) in samples)
         {
             writer.Unsigned(ZigZag(at.Ticks - time));
             time = at.Ticks;
             (values[0], values[1], values[2]) = (readings.CpuLoad, readings.CpuTemperature, readings.CpuClock);
             (values[3], values[4], values[5]) = (readings.GpuLoad, readings.GpuTemperature, readings.GpuClock);
+            (values[6], values[7]) = (readings.MemoryUsed, readings.MemoryTotal);
 
             byte present = 0;
             for (var i = 0; i < values.Length; i++)
@@ -99,7 +103,7 @@ internal static class Blobs
     {
         var reader = new Reader(blob);
         long time = 0;
-        Span<float?> values = stackalloc float?[6];
+        Span<float?> values = stackalloc float?[SensorValues];
         for (var left = reader.Count(); left > 0; left--)
         {
             time += UnZigZag(reader.Unsigned());
@@ -110,7 +114,8 @@ internal static class Blobs
             }
 
             samples.Add(new SensorSample(new TimeSpan(time),
-                new SensorReadings(values[0], values[1], values[2], values[3], values[4], values[5])));
+                new SensorReadings(
+                    values[0], values[1], values[2], values[3], values[4], values[5], values[6], values[7])));
         }
     }
 
@@ -147,7 +152,7 @@ internal static class Blobs
         writer.Write(summary.StutterCount);
         writer.Write(summary.PercentBelowTarget);
         foreach (var stats in (ReadOnlySpan<SensorStats?>)[summary.CpuLoad, summary.CpuTemperature, summary.CpuClock,
-            summary.GpuLoad, summary.GpuTemperature, summary.GpuClock])
+            summary.GpuLoad, summary.GpuTemperature, summary.GpuClock, summary.MemoryUsed])
         {
             writer.Write(stats is not null);
             if (stats is null) continue;
@@ -161,7 +166,8 @@ internal static class Blobs
     public static SessionSummary DecodeSummary(byte[] blob, SessionInfo info)
     {
         using var reader = new BinaryReader(new MemoryStream(blob));
-        CheckVersion(reader.ReadByte());
+        var version = reader.ReadByte();
+        CheckVersion(version);
 
         SensorStats? Stats() => reader.ReadBoolean() ? new SensorStats(reader.ReadDouble(), reader.ReadDouble()) : null;
 
@@ -169,12 +175,12 @@ internal static class Blobs
         return new SessionSummary(info,
             new TimeSpan(reader.ReadInt64()), new TimeSpan(reader.ReadInt64()), reader.ReadInt32(),
             reader.ReadDouble(), reader.ReadDouble(), reader.ReadDouble(), reader.ReadInt32(), reader.ReadDouble(),
-            Stats(), Stats(), Stats(), Stats(), Stats(), Stats());
+            Stats(), Stats(), Stats(), Stats(), Stats(), Stats(), version >= 2 ? Stats() : null);
     }
 
     private static void CheckVersion(byte version)
     {
-        if (version != Version) throw new InvalidDataException($"Unknown data format {version}.");
+        if (version is 0 or > Version) throw new InvalidDataException($"Unknown data format {version}.");
     }
 
     private static ulong ZigZag(long value) => (ulong)((value << 1) ^ (value >> 63));

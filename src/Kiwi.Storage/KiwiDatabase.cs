@@ -16,7 +16,8 @@ namespace Kiwi.Storage;
 /// </remarks>
 public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
 {
-    private const int SchemaVersion = 1;
+    // Version 2 has the tables of version 1, with the blobs of version 2 in them.
+    private const int SchemaVersion = 2;
     private const int VacuumStepPages = 1024;
 
     private const string InfoColumns =
@@ -313,6 +314,8 @@ public sealed class KiwiDatabase : ISessionStore, IGameSettingsStore
                 PRAGMA journal_size_limit = 4194304;
                 """);
             if (version == 0) CreateSchema(connection);
+            // From here on an older Kiwi would not understand the file, and must say so.
+            else if (version < SchemaVersion) Execute(connection, $"PRAGMA user_version = {SchemaVersion}");
             LoadSettings(connection);
             return connection;
         }

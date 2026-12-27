@@ -36,7 +36,7 @@ Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e
 
 ### Coleta e sessão
 - Tempo de todos os quadros gravado, em disco aos poucos.
-- Sensores a cada 2 segundos: uso, temperatura e clock de CPU e GPU.
+- Sensores a cada 2 segundos: uso, temperatura e clock de CPU e GPU, e memória RAM em uso no computador inteiro.
 - A sessão dura enquanto o processo do jogo existir.
 - Separa tempo total e tempo ativo (jogo em primeiro plano). As estatísticas usam só o ativo.
 - Sessões com menos de 5 minutos são descartadas.
@@ -58,7 +58,7 @@ Status: design aprovado em 25/12/2026. Etapa 0 concluída: protótipos prontos e
 
 ### Jogos online
 - Desligados até o usuário ativar cada um.
-- Modo seguro: só FPS e GPU, sem consultar o driver da CPU. Reduz o risco com anti-cheat, mas não garante risco zero.
+- Modo seguro: só FPS, GPU e a memória do computador (perguntada ao Windows, sem abrir o jogo), sem consultar o driver da CPU. Reduz o risco com anti-cheat, mas não garante risco zero.
 
 ### Fora da v1
 Overlay, IA, NVIDIA/Intel, painel de histórico, início automático com o Windows.

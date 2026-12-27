@@ -6,7 +6,8 @@ using Hardware = Kiwi.Core.Models.Hardware;
 namespace Kiwi.Sensors;
 
 internal sealed class SensorReader(
-    Hardware hardware, ISensorLibrary? library, ISensorPart? cpu, ISensorPart? gpu, ICpuClock? cpuClock)
+    Hardware hardware, ISensorLibrary? library, ISensorPart? cpu, ISensorPart? gpu, ICpuClock? cpuClock,
+    Func<MemoryReading?> readMemory)
     : ISensorReader
 {
     // Reading a closed library can crash the process, so Read and Dispose must not overlap.
@@ -23,6 +24,7 @@ internal sealed class SensorReader(
 
             var processor = Update(cpu);
             var graphics = Update(gpu);
+            var memory = Memory();
 
             return new SensorReadings(
                 CpuLoad: Load(processor, "CPU Total"),
@@ -36,7 +38,9 @@ internal sealed class SensorReader(
                 GpuLoad: Load(graphics, "GPU Core") ?? Load(graphics, "D3D 3D"),
                 // Edge temperature, not "GPU Hot Spot": it is what Adrenalin calls GPU temperature.
                 GpuTemperature: Positive(graphics, SensorType.Temperature, "GPU Core"),
-                GpuClock: Positive(graphics, SensorType.Clock, "GPU Core"));
+                GpuClock: Positive(graphics, SensorType.Clock, "GPU Core"),
+                MemoryUsed: memory?.Used,
+                MemoryTotal: memory?.Total);
         }
     }
 
@@ -90,6 +94,18 @@ internal sealed class SensorReader(
         try
         {
             return cpuClock?.Read() is { } v && float.IsFinite(v) && v > 0 ? v : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    private MemoryReading? Memory()
+    {
+        try
+        {
+            return readMemory();
         }
         catch (Exception)
         {

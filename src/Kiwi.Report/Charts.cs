@@ -16,9 +16,11 @@ internal sealed record Chart(
     string Id, string Title, string? Comment, string Description, Axis Axis, string[] AxisNames,
     double[] X, Series[] Series, (string Color, string Name, string Value)[] Legend, double? Target = null);
 
-/// <summary>The four charts: their HTML, readable without scripts, and the data for uPlot.</summary>
+/// <summary>The charts: their HTML, readable without scripts, and the data for uPlot.</summary>
 internal static class Charts
 {
+    private const string Gpu = "Placa de vídeo", Cpu = "Processador";
+
     public static List<Chart> Of(SessionData session, SessionAnalysis analysis, ActiveTimeline timeline)
     {
         var summary = analysis.Summary;
@@ -35,56 +37,68 @@ internal static class Charts
 
         void Sensor(
             string id, string title, string? comment, string figure, int figureDecimals, string unit, double scale,
-            bool maximum, int decimals, Func<SensorReadings, float?> gpu, Func<SensorReadings, float?> cpu,
-            SensorStats? gpuStats, SensorStats? cpuStats, Func<double, (Axis, string[])> axis)
+            bool maximum, int decimals, Func<double, (Axis, string[])> axis,
+            params (string Color, string Name, Func<SensorReadings, float?> Sensor, SensorStats? Stats)[] lines)
         {
             var series = new List<Series>();
             var legend = new List<(string, string, string)>();
             var highest = 0.0;
 
-            void Add(string color, string name, Func<SensorReadings, float?> sensor, SensorStats? stats)
+            foreach (var (color, name, sensor, stats) in lines)
             {
                 var values = Downsampling.Reduce(samples, size, sensor, maximum);
-                if (values.All(v => v is null)) return;
+                if (values.All(v => v is null)) continue;
 
                 for (var i = 0; i < values.Length; i++) values[i] /= scale;
                 highest = Math.Max(highest, values.Max() ?? 0);
                 series.Add(new Series(color, name.ToLowerInvariant(), values, decimals, unit));
-                if (stats is null) return;
+                if (stats is null) continue;
 
                 var value = (maximum ? stats.Maximum : stats.Average) / scale;
                 var shown = Number(value, figureDecimals) + unit;
                 legend.Add((color, name, $"{figure} {shown}"));
             }
 
-            Add("gpu", "Placa de vídeo", gpu, gpuStats);
-            Add("cpu", "Processador", cpu, cpuStats);
             if (series.Count == 0) return;
 
             var (vertical, names) = axis(highest);
             var said = string.Join(", ", legend.Select(l => $"{l.Item2.ToLowerInvariant()} com {l.Item3}"));
             charts.Add(new Chart(
                 id, title, comment,
-                $"Gráfico de {title.ToLowerInvariant()} ao longo de {Duration(timeline.Total)} de jogo ativo: {said}.",
+                $"Gráfico de {char.ToLowerInvariant(title[0])}{title[1..]} ao longo de {Duration(timeline.Total)} de jogo ativo: {said}.",
                 vertical, names, x, [.. series], [.. legend]));
         }
 
         Sensor(
             "uso", "Uso", Narrative.LoadComment(samples), "média", 0, "%", 1, maximum: false, 0,
-            r => r.GpuLoad, r => r.CpuLoad, summary.GpuLoad, summary.CpuLoad,
-            _ => (Axis.Of(0, 50), ["0%", "50%", "100%"]));
+            _ => (Axis.Of(0, 50), ["0%", "50%", "100%"]),
+            ("gpu", Gpu, r => r.GpuLoad, summary.GpuLoad), ("cpu", Cpu, r => r.CpuLoad, summary.CpuLoad));
         Sensor(
             "temperatura", "Temperatura", Narrative.TemperatureComment(summary), "máxima", 0, " °C", 1,
-            maximum: true, 0, r => r.GpuTemperature, r => r.CpuTemperature,
-            summary.GpuTemperature, summary.CpuTemperature,
-            highest => TemperatureAxis(samples, highest));
+            maximum: true, 0, highest => TemperatureAxis(samples, highest),
+            ("gpu", Gpu, r => r.GpuTemperature, summary.GpuTemperature),
+            ("cpu", Cpu, r => r.CpuTemperature, summary.CpuTemperature));
         Sensor(
             "clock", "Clock", Narrative.ClockComment(samples, summary.Info.SafeMode), "média", 2, " GHz", 1000,
-            maximum: false, 2, r => r.GpuClock, r => r.CpuClock, summary.GpuClock, summary.CpuClock,
+            maximum: false, 2,
             highest => highest <= 5.6 ? (Axis.Of(0, 2.5), ["0", "2,5", "5 GHz"])
                 : highest <= 6.7 ? (Axis.Of(0, 3), ["0", "3", "6 GHz"])
-                : (Axis.Of(0, 4), ["0", "4", "8 GHz"]));
+                : (Axis.Of(0, 4), ["0", "4", "8 GHz"]),
+            ("gpu", Gpu, r => r.GpuClock, summary.GpuClock), ("cpu", Cpu, r => r.CpuClock, summary.CpuClock));
+        // The whole computer, so neither color of a part.
+        var total = samples.Max(s => s.Readings.MemoryTotal);
+        Sensor(
+            "memoria", "Memória RAM", Narrative.MemoryComment(summary, total), "máxima", 1, " GB", 1024,
+            maximum: true, 1, highest => MemoryAxis(total / 1024 ?? highest),
+            ("ink2", "Computador", r => r.MemoryUsed, summary.MemoryUsed));
         return charts;
+    }
+
+    // Up to the memory of the computer, so that the height of the line shows how full it was.
+    private static (Axis, string[]) MemoryAxis(double total)
+    {
+        var top = Math.Max(1, Math.Ceiling(total));
+        return (Axis.Of(0, top / 2), ["0", Number(top / 2, top % 2 == 0 ? 0 : 1), $"{Integer(top)} GB"]);
     }
 
     private static (Axis, string[]) TemperatureAxis(
