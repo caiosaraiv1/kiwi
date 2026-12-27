@@ -24,7 +24,7 @@ public class SensorReaderTests
         .With(SensorType.SmallData, "GPU Memory Total", 16304);
 
     private static ISensorReader Open(FakeLibrary library, bool safeMode = false, FakeClock? clock = null) =>
-        new SensorReaderFactory(() => library, () => clock ?? new FakeClock(null), () => ProcessorName)
+        new SensorReaderFactory(() => library, () => clock ?? new FakeClock(null), () => ProcessorName, () => null)
             .Open(safeMode);
 
     [Fact]
@@ -148,11 +148,15 @@ public class SensorReaderTests
                 clocksOpened++;
                 return new FakeClock(4200);
             },
-            () => ProcessorName);
+            () => ProcessorName,
+            () => new MemoryReading(14_000, 32_000));
 
         using var reader = factory.Open(safeMode: true);
 
-        Assert.Equal(new SensorReadings(GpuLoad: 98, GpuTemperature: 67, GpuClock: 3258), reader.Read());
+        Assert.Equal(
+            new SensorReadings(
+                GpuLoad: 98, GpuTemperature: 67, GpuClock: 3258, MemoryUsed: 14_000, MemoryTotal: 32_000),
+            reader.Read());
         Assert.Equal(["gpu"], library.Calls);
         Assert.Equal(0, cpu.Updates);
         Assert.Equal(0, clocksOpened);
@@ -202,12 +206,22 @@ public class SensorReaderTests
         var factory = new SensorReaderFactory(
             () => throw new InvalidOperationException("No library."),
             () => throw new InvalidOperationException("No counters."),
-            () => throw new InvalidOperationException("No registry."));
+            () => throw new InvalidOperationException("No registry."),
+            () => throw new InvalidOperationException("No memory status."));
 
         using var reader = factory.Open(safeMode: false);
 
         Assert.Equal(new SensorReadings(), reader.Read());
         Assert.Equal(new Hardware(null, null), reader.Hardware);
+    }
+
+    [Fact]
+    public void Windows_tells_the_memory_in_use()
+    {
+        var memory = WindowsMemory.Read();
+
+        Assert.NotNull(memory);
+        Assert.InRange(memory.Value.Used, 1, memory.Value.Total);
     }
 
     [Fact]

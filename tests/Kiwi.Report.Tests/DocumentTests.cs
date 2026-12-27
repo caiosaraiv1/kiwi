@@ -145,6 +145,27 @@ public sealed partial class DocumentTests
     }
 
     [Fact]
+    public void MemoryIsShownAgainstTheTotalOfTheComputer()
+    {
+        var report = Html(At(6, _ => 60, All with { MemoryUsed = 14.3f * 1024, MemoryTotal = 31.9f * 1024 }));
+
+        AssertWellFormed(report);
+        Assert.Equal(["fps", "uso", "temperatura", "clock", "memoria"], ChartIds(report));
+        Assert.Contains("Computador <strong>máxima 14,3 GB</strong>", report);
+        Assert.Contains("32 GB</span>", report);
+        Assert.Contains("No pico, 45% da memória estava em uso", report);
+        Assert.Contains("Gráfico de memória RAM ao longo de 6 min", report);
+    }
+
+    [Fact]
+    public void NearlyFullMemoryIsPointedOut()
+    {
+        var report = Html(At(6, _ => 60, All with { MemoryUsed = 15_000, MemoryTotal = 16_000 }));
+
+        Assert.Contains("Ficou perto do limite: no pico, 94% da memória", report);
+    }
+
+    [Fact]
     public void UnknownHardwareLeavesNoEmptyLine()
     {
         var report = Body(Html(At(6, _ => 60, All)));

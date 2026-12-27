@@ -42,6 +42,8 @@ public sealed class SessionStoreTests : TempDatabase
             new(TimeSpan.FromSeconds(2), new SensorReadings()),
             new(TimeSpan.FromSeconds(4), new SensorReadings(0, -1.5f, 4650.25f, 100, float.NaN, float.MaxValue)),
             new(TimeSpan.FromSeconds(6), new SensorReadings(GpuClock: 3200)),
+            new(TimeSpan.FromSeconds(8), new SensorReadings(1, 2, 3, 4, 5, 6, 14_321.5f, 32_681)),
+            new(TimeSpan.FromSeconds(10), new SensorReadings(MemoryUsed: 14_000)),
         ];
         FocusChange[] focus = [new(TimeSpan.Zero, true), new(TimeSpan.FromTicks(12_345), false)];
         var database = Open();
@@ -171,6 +173,23 @@ public sealed class SessionStoreTests : TempDatabase
         database.SaveSummary(summary);
 
         Assert.Equal(summary, database.GetPreviousSummary(session.Info.Game, DateTimeOffset.MaxValue));
+    }
+
+    [Fact]
+    public void Data_from_before_memory_was_measured_is_still_read()
+    {
+        // Without memory, version 1 is the same but for its number and the last byte of the summary.
+        SensorSample[] samples = [new(TimeSpan.FromSeconds(2), new SensorReadings(1, 2, 3, 4, 5, 6))];
+        var sensors = Blobs.EncodeSensors(samples);
+        var summary = Blobs.EncodeSummary(Summary(Info()))[..^1];
+        sensors[0] = summary[0] = 1;
+        var decoded = new List<SensorSample>();
+
+        Blobs.DecodeSensors(sensors, decoded);
+        var info = Info();
+
+        Assert.Equal(samples, decoded);
+        Assert.Equal(Summary(info), Blobs.DecodeSummary(summary, info));
     }
 
     [Fact]

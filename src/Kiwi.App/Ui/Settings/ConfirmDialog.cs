@@ -42,7 +42,7 @@ internal static class ConfirmDialog
 
         Add(dialog.Text, theme.Title, theme.Px(30));
         y += theme.Px(12);
-        Add("O Kiwi vai usar o modo seguro: mede só o FPS e a placa de vídeo, sem consultar o processador.", theme.Body);
+        Add("O Kiwi vai usar o modo seguro: mede só o FPS, a placa de vídeo e a memória, sem consultar o processador.", theme.Body);
         y += theme.Px(12);
         Add("Isso reduz o risco com sistemas antitrapaça, mas não o elimina. A decisão é sua.", theme.Body);
         y += theme.Px(24);

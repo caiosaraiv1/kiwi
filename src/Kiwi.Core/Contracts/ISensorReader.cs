@@ -5,7 +5,7 @@ namespace Kiwi.Core.Contracts;
 public interface ISensorReaderFactory
 {
     /// <summary>Opens the sensors. This may take around a second.</summary>
-    /// <param name="safeMode">Only the GPU is opened; the CPU, and its driver, are never touched.</param>
+    /// <param name="safeMode">Only the GPU is opened; the CPU, and its driver, are never touched. Memory is still read, from Windows.</param>
     ISensorReader Open(bool safeMode);
 }
 

@@ -15,18 +15,22 @@ public sealed class SensorReaderFactory : ISensorReaderFactory
     private readonly Func<ISensorLibrary> _openLibrary;
     private readonly Func<ICpuClock> _openCpuClock;
     private readonly Func<string?> _processorName;
+    private readonly Func<MemoryReading?> _readMemory;
 
     public SensorReaderFactory()
-        : this(() => new LibreHardwareLibrary(), () => new PerformanceCounterClock(), ReadProcessorName)
+        : this(() => new LibreHardwareLibrary(), () => new PerformanceCounterClock(), ReadProcessorName,
+            WindowsMemory.Read)
     {
     }
 
     internal SensorReaderFactory(
-        Func<ISensorLibrary> openLibrary, Func<ICpuClock> openCpuClock, Func<string?> processorName)
+        Func<ISensorLibrary> openLibrary, Func<ICpuClock> openCpuClock, Func<string?> processorName,
+        Func<MemoryReading?> readMemory)
     {
         _openLibrary = openLibrary;
         _openCpuClock = openCpuClock;
         _processorName = processorName;
+        _readMemory = readMemory;
     }
 
     public ISensorReader Open(bool safeMode)
@@ -41,7 +45,7 @@ public sealed class SensorReaderFactory : ISensorReaderFactory
         var hardware = new Hardware(
             HardwareNames.Cpu(Try(_processorName)),
             HardwareNames.Gpu(gpu is null ? null : Try(() => gpu.Name)));
-        return new SensorReader(hardware, library, cpu, gpu, cpuClock);
+        return new SensorReader(hardware, library, cpu, gpu, cpuClock, _readMemory);
     }
 
     // An integrated GPU is listed alongside the discrete one, in no guaranteed order.

@@ -177,6 +177,16 @@ internal static class Narrative
         };
     }
 
+    /// <param name="total">In MB, like the summary.</param>
+    public static string? MemoryComment(SessionSummary summary, double? total)
+    {
+        if (summary.MemoryUsed is not { } used || total is not > 0) return null;
+
+        var share = used.Maximum * 100 / total.Value;
+        var peak = $"{Percent(share)} da memória estava em uso, somando o jogo, o Windows e os outros programas.";
+        return share >= 90 ? $"Ficou perto do limite: no pico, {peak}" : $"No pico, {peak}";
+    }
+
     /// <summary>All but 2% of the readings within 7% of the median. Null without readings.</summary>
     private static bool? IsSteady(
         IReadOnlyList<(TimeSpan Active, SensorReadings Readings)> samples, Func<SensorReadings, float?> clock)

@@ -29,7 +29,8 @@ public sealed record SessionSummary(
     SensorStats? CpuClock,
     SensorStats? GpuLoad,
     SensorStats? GpuTemperature,
-    SensorStats? GpuClock);
+    SensorStats? GpuClock,
+    SensorStats? MemoryUsed = null);
 
 /// <summary>
 /// Change since the previous session of the same game. Positive means the value went up. There is no

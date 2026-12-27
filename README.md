@@ -47,7 +47,7 @@ Em **Configurações**, no menu da bandeja, você muda a meta de FPS de cada jog
 
 ### Jogos online
 
-Ficam **desligados** até você ativar cada um. Quando ativados, usam o modo seguro: o Kiwi mede só o FPS e a placa de vídeo, sem consultar o processador.
+Ficam **desligados** até você ativar cada um. Quando ativados, usam o modo seguro: o Kiwi mede só o FPS, a placa de vídeo e a memória do computador, sem consultar o processador.
 
 > [!WARNING]
 > O Kiwi não injeta nada no jogo, mas nenhuma ferramenta desse tipo pode garantir risco zero com sistemas antitrapaça. A decisão de ativar é sua.
@@ -83,7 +83,7 @@ flowchart LR
 |---|---|
 | `Kiwi.Core` | Modelos, contratos, cálculos e regras de diagnóstico |
 | `Kiwi.Capture` | Quadros do jogo, pelo PresentMon |
-| `Kiwi.Sensors` | Processador e placa de vídeo, pelo LibreHardwareMonitor |
+| `Kiwi.Sensors` | Processador e placa de vídeo, pelo LibreHardwareMonitor, e memória RAM, pelo Windows |
 | `Kiwi.Detection` | Qual jogo abriu, fechou ou está em primeiro plano |
 | `Kiwi.Storage` | Sessões e escolhas, em SQLite |
 | `Kiwi.Report` | Relatório em HTML |

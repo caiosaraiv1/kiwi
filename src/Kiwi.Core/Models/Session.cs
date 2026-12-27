@@ -14,14 +14,20 @@ namespace Kiwi.Core.Models;
 /// </param>
 public readonly record struct Frame(TimeSpan Time, double FrameTimeMs, bool AfterGap = false);
 
-/// <summary>One reading: loads in %, temperatures in °C, clocks in MHz. Null means unavailable, never 0.</summary>
+/// <summary>
+/// One reading: loads in %, temperatures in °C, clocks in MHz, memory in MB. Null means unavailable, never 0.
+/// </summary>
+/// <param name="MemoryUsed">RAM in use by the whole computer, not only by the game.</param>
+/// <param name="MemoryTotal">RAM available to Windows, slightly less than what is installed.</param>
 public sealed record SensorReadings(
     float? CpuLoad = null,
     float? CpuTemperature = null,
     float? CpuClock = null,
     float? GpuLoad = null,
     float? GpuTemperature = null,
-    float? GpuClock = null);
+    float? GpuClock = null,
+    float? MemoryUsed = null,
+    float? MemoryTotal = null);
 
 public readonly record struct SensorSample(TimeSpan Time, SensorReadings Readings);
 

@@ -88,7 +88,7 @@ public sealed class HtmlReportGenerator : IReportGenerator
             .Append($"<h1>{Escape(headline)}</h1><p class=\"lead\">{Escape(lead)}</p>")
             .Append($"<p>{Duration(timeline.Total)} de jogo ativo, {Duration(session.Duration)} no total</p>");
         if (info.SafeMode)
-            html.Append("<p>Medido em modo seguro: só o FPS e a placa de vídeo, sem consultar o processador.</p>");
+            html.Append("<p>Medido em modo seguro: só o FPS, a placa de vídeo e a memória, sem consultar o processador.</p>");
         html.Append("</div>");
         WriteSlice(html, session, analysis, timeline);
         html.Append("</div></div>");

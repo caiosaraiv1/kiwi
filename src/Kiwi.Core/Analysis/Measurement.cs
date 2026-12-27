@@ -92,7 +92,8 @@ internal sealed record Measurement(
             Stats(sensors, active, r => r.CpuClock),
             Stats(sensors, active, r => r.GpuLoad),
             Stats(sensors, active, r => r.GpuTemperature),
-            Stats(sensors, active, r => r.GpuClock));
+            Stats(sensors, active, r => r.GpuClock),
+            Stats(sensors, active, r => r.MemoryUsed));
 
         var gameplay = lateCount == 0
             ? default

@@ -112,4 +112,25 @@ public sealed class SettingsAndFileTests : TempDatabase
 
         Assert.Equal(before, File.ReadAllBytes(DatabasePath));
     }
+
+    [Fact]
+    public void A_file_from_an_older_version_is_kept_and_marked_as_current()
+    {
+        var info = Info();
+        var database = Open();
+        database.Begin(info);
+        database.Dispose();
+        using var connection = new SqliteConnection($"Data Source={DatabasePath};Pooling=False");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA user_version";
+        var current = command.ExecuteScalar();
+        command.CommandText = "PRAGMA user_version = 1";
+        command.ExecuteNonQuery();
+
+        Assert.Equal(info, Assert.Single(Open().GetPending()));
+
+        command.CommandText = "PRAGMA user_version";
+        Assert.Equal(current, command.ExecuteScalar());
+    }
 }
